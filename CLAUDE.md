@@ -40,6 +40,12 @@ Domain terms: `GLOSSARY.md`.
   references to live world objects. No static fields holding game objects. Alias saved classes in
   `configureXStream`; never rename them after release.
 
+## Trailer / 3D pipeline
+
+- **Always re-read `.blend` files from disk at the start of each prompt.** The user edits scenes
+  in Blender's GUI between prompts; never cache or reuse a previously loaded blend across prompts.
+- Never overwrite rendered frames without explicit user OK (same rule as `trailer/` generated files).
+
 ## Workflow
 
 - **When a feature is done, update `docs/ROADMAP.md`** in the same change: tick the item
