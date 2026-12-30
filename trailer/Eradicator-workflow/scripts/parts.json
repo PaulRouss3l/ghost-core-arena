@@ -1,0 +1,30 @@
+{
+  "_doc": "Hand-placed parts, they replace the automatic relief. Units: sprite pixels (160x220, origin top-left). ring: raised barbette rim (rim) around a sunken socket (sink). dome: ellipsoid cap of height h over the local level. capsule: half-cylinder p0-p1 of radius r whose crest is at absolute height z (round: 1 = circular section); optional bottom = absolute height of its underside, so guns do not extrude down to the belly.",
+  "ring": [
+    {"name": "large_bow", "c": [66.7, 50.5], "r": 13.0, "rim": 2.5, "sink": 1.0},
+    {"name": "large_left", "c": [45.2, 77.0], "r": 12.5, "rim": 2.5, "sink": 1.0},
+    {"name": "large_center", "c": [99.7, 95.0], "r": 12.5, "rim": 2.5, "sink": 1.0},
+    {"name": "small_bow", "c": [88.7, 50.0], "r": 6.5, "rim": 1.5, "sink": 0.5},
+    {"name": "small_left", "c": [31.7, 105.0], "r": 7.0, "rim": 1.5, "sink": 0.5},
+    {"name": "small_apex", "c": [100.0, 67.8], "r": 6.5, "rim": 1.5, "sink": 0.5},
+    {"name": "small_right", "c": [135.7, 101.8], "r": 6.5, "rim": 1.5, "sink": 0.5},
+    {"name": "small_engine_l", "c": [27.7, 172.0], "r": 6.0, "rim": 1.5, "sink": 0.5},
+    {"name": "small_engine_r", "c": [132.3, 172.0], "r": 6.0, "rim": 1.5, "sink": 0.5}
+  ],
+  "dome": [
+    {"name": "bridge", "c": [80.0, 124.0], "r": [15.0, 17.0], "h": 6.0},
+    {"name": "reactor_left", "c": [58.5, 144.0], "r": [11.0, 11.0], "h": 2.0},
+    {"name": "reactor_right", "c": [101.5, 144.0], "r": [11.0, 11.0], "h": 2.0}
+  ],
+  "capsule": [
+    {"name": "tank_left", "p0": [30.0, 131.0], "p1": [32.0, 150.0], "r": 6.5, "z": 11.5},
+    {"name": "tank_right", "p0": [130.5, 131.0], "p1": [128.5, 150.0], "r": 6.5, "z": 11.5},
+    {"name": "nozzle_left", "p0": [31.0, 190.0], "p1": [31.0, 212.0], "r": 6.0, "z": 10.5, "bottom": -4.5},
+    {"name": "nozzle_right", "p0": [129.0, 190.0], "p1": [129.0, 212.0], "r": 6.0, "z": 10.5, "bottom": -4.5},
+    {"name": "gun_bow_l", "p0": [52.8, 11], "p1": [52.8, 25], "r": 5.5, "z": 9.5, "round": 0.45, "bottom": 1.5},
+    {"name": "gun_bow_r", "p0": [93.2, 11], "p1": [93.2, 25], "r": 5.5, "z": 9.5, "round": 0.45, "bottom": 1.5},
+    {"name": "gun_1", "p0": [114, 44], "p1": [114, 58], "r": 5.5, "z": 9.5, "round": 0.45, "bottom": 1.5},
+    {"name": "gun_2", "p0": [129, 57], "p1": [129, 72], "r": 5.5, "z": 9.5, "round": 0.45, "bottom": 1.5},
+    {"name": "gun_3", "p0": [144, 70], "p1": [144, 84], "r": 5.5, "z": 9.5, "round": 0.45, "bottom": 1.5}
+  ]
+}
