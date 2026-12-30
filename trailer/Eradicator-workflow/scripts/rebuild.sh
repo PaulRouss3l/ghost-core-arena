@@ -51,5 +51,6 @@ blend 5a output/step4/4b_scene/eradicator_space.blend step5a_camera.py
 blend 8e output/step5/5a_scene/eradicator_shot.blend step8e_mount.py
 blend 8h output/step8/8e_scene/eradicator_armed.blend step8h_stern.py
 blend 8i output/step8/8h_stern/eradicator_armed_stern.blend step8i_aim.py --check
-blend 7b output/step8/8i_aim/eradicator_armed_aim.blend step7b_toon_scene.py --output output/step8/8g_toon_scene/eradicator_armed_toon.blend
-echo "$(date +%T) done: $work/output/step8/{8i_aim,8g_toon_scene}"
+blend 8j output/step8/8i_aim/eradicator_armed_aim.blend step8j_fire.py
+blend 7b output/step8/8j_fire/eradicator_armed_fire.blend step7b_toon_scene.py --output output/step8/8g_toon_scene/eradicator_armed_toon.blend
+echo "$(date +%T) done: $work/output/step8/{8j_fire,8g_toon_scene}"

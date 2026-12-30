@@ -87,6 +87,32 @@ def muzzle(kind, r):
     return me
 
 
+# shots of step 8j: each one is aimed at its passing point beside the camera, not at the camera
+fire = aim.get("fire")
+shots = {}
+if fire:
+    sc.frame_end = fire["end"]
+    for o in [hull, *D.collections["debris"].objects]:      # keep moving after the old last frame
+        if o.animation_data and o.animation_data.action:
+            for c in o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
+                c.extrapolation = "LINEAR"
+    for ws, f0, flight, *miss in fire["shots"]:
+        sc.frame_set(f0 + flight if miss else fire["end"])
+        m = sc.camera.matrix_world
+        shots.setdefault(ws, []).append((f0, m @ Vector((*(miss[0] if miss else (0, 0)), 0))))
+
+
+def aim_point(ws, f, cam):
+    """World point the turret aims at: camera, then the passing point of each shot."""
+    if ws not in shots or f <= shots[ws][0][0] - 12:
+        return cam
+    pts = [(shots[ws][0][0] - 12, cam)] + [q for at, w in shots[ws] for q in ((at - 1, w), (at + 1, w))]
+    for (fa, wa), (fb, wb) in zip(pts, pts[1:]):
+        if f <= fb:
+            return wa.lerp(wb, ease((f - fa) / (fb - fa)))
+    return pts[-1][1]
+
+
 def ease(x):
     x = min(max(x, 0), 1)
     return x * x * x * (x * (6 * x - 15) + 10)
@@ -120,8 +146,9 @@ for ws, t in aim["turrets"].items():
 
 for f in range(sc.frame_start, sc.frame_end + 1):
     sc.frame_set(f)
-    cam = hull.matrix_world.inverted() @ sc.camera.matrix_world.translation
+    inv, eye = hull.matrix_world.inverted(), sc.camera.matrix_world.translation.copy()
     for ws, r in rigs.items():
+        cam = inv @ aim_point(ws, f, eye)
         if f < r["start"] - 1:
             continue
         d = cam - r["e"].location
@@ -132,17 +159,18 @@ for f in range(sc.frame_start, sc.frame_end + 1):
         k = ease((f - r["start"]) / (r["end"] - r["start"]))
         q = cam - (r["e"].location + Matrix.Rotation(yaw, 3, "Z") @ r["piv"])
         r["e"].rotation_euler.z = r["rest"] + full * k
-        r["up"].rotation_euler.x = math.atan2(q.z, math.hypot(q.x, q.y)) * ease((f - r["start"]) / (.5 * (r["end"] - r["start"])))      # up first: clears the neighbours
+        high = (aim["weapons"][slots[ws][0]]["muzzle"] - aim["weapons"][slots[ws][0]]["pivot"][1]) * PX      # barrel above its axis
+        r["up"].rotation_euler.x = (math.atan2(q.z, math.hypot(q.x, q.y)) - math.asin(high / q.length)) * ease((f - r["start"]) / (.5 * (r["end"] - r["start"])))      # up first: clears the neighbours
         x = min(max((f - r["start"]) / (r["end"] - r["start"]), 0), 1)
         r["up"].rotation_euler.x += math.radians(r.get("hop", 0)) * math.sin(math.pi * x) ** 2
         r["e"].keyframe_insert("rotation_euler", index=2, frame=f)
         r["up"].keyframe_insert("rotation_euler", index=0, frame=f)
 
-for f in (sc.frame_end - 20, sc.frame_end):
+for f, ws in ([(f0, ws) for ws in shots for f0, _ in shots[ws]] or [(sc.frame_end, ws) for ws in rigs]):
     sc.frame_set(f)
-    for ws, r in rigs.items():
+    for r in (rigs[ws],):
         m = r["mz"].matrix_world
-        to = (sc.camera.matrix_world.translation - m.translation).normalized()
+        to = (aim_point(ws, f, sc.camera.matrix_world.translation) - m.translation).normalized()
         print(f"QA frame {f} {ws}: aim error {math.degrees(to.angle(m.to_3x3() @ Vector((0, 1, 0)))):.2f} deg, "
               f"yaw {math.degrees(r['e'].rotation_euler.z):.0f} elevation {math.degrees(r['up'].rotation_euler.x):.0f}")
 

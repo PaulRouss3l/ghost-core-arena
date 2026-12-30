@@ -43,8 +43,8 @@ Only the final files and the chosen AI images are kept. Everything between them 
 scripts/rebuild.sh            # works in output/rebuild/, the kept files are not touched
 ```
 
-It runs, with the final settings: 2b 8a(`--meta-only`) 8b, 8c 8d 7a, 4a, 3a 2c 2d 3b, 4b 5a 8e 8h 8i 7b. Tested on 2026-12-30 against
-the kept scene: same 260 objects at the same place, same cel image. The AI images themselves (steps 2a, 4a, 8a) are not reproducible to the
+It runs, with the final settings: 2b 8a(`--meta-only`) 8b, 8c 8d 7a, 4a, 3a 2c 2d 3b, 4b 5a 8e 8h 8i 8j 7b. Tested on 2026-12-30 against
+the kept scene: same objects at the same place. The AI images themselves (steps 2a, 4a, 8a) are not reproducible to the
 pixel, which is why the chosen ones are kept. To change one step, rerun it and the following ones inside `output/rebuild/`.
 
 The files of the ship without weapons (`eradicator_shot.blend`, `eradicator_toon.blend`, step 2-4 maps) are also in git at commit `06a6e67`:
@@ -87,6 +87,8 @@ Step 8: Weapons, stern, turret animation
   8e:  AUTO + MANUAL — mount on the ship (torpedoes and needler placed by hand, values in weapons.json)
   8h:  AUTO   — hard-surface engine bays
   8i:  AUTO   — turrets aim at the camera, camera follows the ship centre
+  8j:  AUTO   — turrets fire at the camera, the last shell hits it
+  8k:  AUTO   — signal loss after the hit: torn picture, static, fade to black (3 s)
 ```
 
 ---
@@ -510,12 +512,42 @@ the hand-edited scene of 8e is only read.
 The camera now stays on the ship centre (`camera` in `scripts/aim.json`): fixed target, and a path that ends nearer to
 the turrets than step 5a (version B; version A kept the path of step 5a and was less striking).
 
+### 8j. Turrets fire at the camera
+
+```bash
+blender --background output/step8/8i_aim/eradicator_armed_aim.blend --python-exit-code 1 --python scripts/step8j_fire.py
+```
+
+The shot is now 212 frames. Nine shots from frame 164 (2 railguns, 1 driver, 2 maulers x 3); eight pass beside the lens, the last shell
+of `WS 007` hits it. All settings are in `fire` in `scripts/aim.json`: frame, flight time and passing point of each shot. **Run 8i again after
+a change**: the turrets aim at the passing points, so that each projectile leaves along its barrel.
+
+- Projectiles: solid models after the game sprites `shell_large_yellow` (maulers) and `shell_gauss_cannon` (driver, railguns), as wide as
+  the bore. Trail length, colours, burst of 3 and railgun charge time come from the game `.wpn` / `.proj` files.
+- Effects: meshes with a new drawing per frame (flash, sparks, shock ring, smoke, arcs), recoil, flash lights.
+- Last shell: slowed down near the lens (`slow`), otherwise it is visible for 3 frames only. The camera target slides to it from frame 186.
+- Expected QA: bore to path 0.00, `path blocked by: nothing`, closest projectiles well above their diameter.
+
+Output: `output/step8/8j_fire/eradicator_armed_fire.blend`. The cel version is made from this file, with the commands below.
+
+### 8k. Signal loss
+
+```bash
+$PY scripts/step8k_signal_loss.py --frames output/step8/8l_1080p/frames --last 212
+```
+
+Run after the render (7c or 5b), before the encoding. Adds 72 frames made from the last rendered one, at any resolution, in the same folder.
+`--tear` (0.42 s) time until the picture is gone, `--hold` (1.1 s) start of the fade to black, `--seconds` (3) total. No sound.
+
+Full size: 7c with `-- --outdir output/step8/8l_1080p/frames`, then 8k, then
+`scripts/step6b_encode.sh output/step8/8l_1080p/frames output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4 0`.
+
 ### Cel-shaded armed ship
 
 ```bash
 $PY scripts/step7a_toon_textures.py                                     # hull + nebula
 $PY scripts/step7a_toon_textures.py --weapons output/step8/8c_parts     # weapon_*.png in output/step7/7a_textures
-blender --background output/step8/8i_aim/eradicator_armed_aim.blend --python-exit-code 1 \
+blender --background output/step8/8j_fire/eradicator_armed_fire.blend --python-exit-code 1 \
   --python scripts/step7b_toon_scene.py -- --output output/step8/8g_toon_scene/eradicator_armed_toon.blend
 blender --background output/step8/8g_toon_scene/eradicator_armed_toon.blend --python-exit-code 1 \
   --python scripts/step7c_toon_render.py -- --scale 50 --outdir output/step8/8n_toon_preview/frames
@@ -555,6 +587,8 @@ trailer/Eradicator-workflow/
 │   ├── step8e_mount.py             ← weapons on the ship
 │   ├── stern.json, step8h_stern.py ← hard-surface engine bays
 │   ├── aim.json, step8i_aim.py     ← turrets aim at the camera
+│   ├── step8j_fire.py              ← projectiles, flashes, smoke, recoil
+│   ├── step8k_signal_loss.py       ← static + fade to black, after the render
 │   └── rebuild.sh                  ← all of the above, from the kept files
 ├── output/                         ← kept files only
 │   ├── step2_hd/2a_enhance, 2a_upscale       ← chosen redraw, 16x texture
@@ -563,9 +597,9 @@ trailer/Eradicator-workflow/
 │   ├── step7/7d_1080p/eradicator_toon_1080p.mp4  ← final video, cel, no weapons
 │   └── step8/
 │       ├── 8a_redraw/                        ← chosen weapon redraws
-│       ├── 8i_aim/eradicator_armed_aim.blend ← FINAL SCENE, realistic (Cycles)
+│       ├── 8j_fire/eradicator_armed_fire.blend ← FINAL SCENE, realistic (Cycles)
 │       ├── 8g_toon_scene/eradicator_armed_toon.blend  ← FINAL SCENE, cel (EEVEE)
-│       └── 8n_toon_preview/*.mp4             ← validated 960x540 preview of the armed ship
+│       └── 8l_1080p/eradicator_armed_toon_1080p.mp4 ← FINAL VIDEO, cel, weapons + signal loss
 └── reference/                      ← game sprite copies
 ```
 
@@ -586,5 +620,8 @@ Textures are packed in both `.blend` files. `.gitignore` lists what is versioned
 |------|--------|
 | Ship without weapons, realistic | Done: `output/step6/eradicator_space.mp4` (1080p, grain 10) |
 | Ship without weapons, cel | Done: `output/step7/7d_1080p/eradicator_toon_1080p.mp4` (1080p) |
-| Armed ship, stern, turrets, camera B | Scene validated: `8i_aim` (realistic), `8g_toon_scene` (cel) |
-| Armed ship, 1080p render | To do, on request (steps 5b / 7c on the scenes above) |
+| Armed ship, stern, turrets, camera B | Validated: `8j_fire` (realistic), `8g_toon_scene` (cel) |
+| Turrets fire at the camera | Cel: validated. Realistic: muzzle flashes still too cartoonish |
+| Signal loss | Validated |
+| Armed ship, cel, 1080p | Done: `output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4` (284 frames) |
+| Armed ship, realistic, 1080p | To do, on request |

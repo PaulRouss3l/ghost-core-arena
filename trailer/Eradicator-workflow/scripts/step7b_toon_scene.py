@@ -157,6 +157,30 @@ def flat(mat, colour, back_only):
 
 flat(D.materials["engine_core"], (1.0, 0.86, 0.50), False)
 
+# ------------------------------------------------- shots of step 8j, if any
+TOON_SHELL = {"paint": (.80, .50, .06), "cream": (.80, .72, .48), "steel": (.36, .36, .40), "dark": (.05, .045, .06),
+              "copper": (.62, .24, .08), "blue": (.30, .50, .64), "bright": (.80, .93, 1.0)}
+TOON_FX = {"gun": ((1, .22, .015), (1, .56, .06), (1, .93, .62)), "hvd": ((1, .36, .02), (1, .74, .12), (1, .97, .78)),
+           "rail": ((.10, .16, .95), (.34, .50, 1), (.90, .94, 1))}
+for m in list(D.materials):
+    if not m.users:
+        continue
+    if m.name.startswith("shell_"):
+        toon(m, TOON_SHELL[m.name[6:]], 0.45)
+        t = m.node_tree         # far away, the outline would be thicker than the projectile
+        o = next(x for x in t.nodes if x.type == "OUTPUT_AOV" and x.aov_name == "ink_off")
+        k = t.nodes.new("ShaderNodeMath")
+        k.operation = "GREATER_THAN"
+        k.inputs[1].default_value = 0.45
+        t.links.new(t.nodes.new("ShaderNodeCameraData").outputs["View Distance"], k.inputs[0])
+        t.links.new(k.outputs[0], o.inputs["Value"])
+    elif m.name == "fx_smoke":
+        toon(m, (.74, .66, .66), 0.0)
+        next(x for x in m.node_tree.nodes if x.type == "OUTPUT_AOV" and x.aov_name == "ink_off").inputs["Value"].default_value = 1
+    elif m.name.startswith("fx_"):
+        _, kind, layer = m.name.split("_")
+        flat(m, TOON_FX[kind][int(layer[-1])], True)
+
 # ---------------------------------------------------------------------- flames
 noise = D.textures.new("flame_noise", "CLOUDS")
 noise.noise_scale, noise.noise_depth = 0.055, 1
@@ -206,6 +230,9 @@ for side in "LR":
 
 # ------------------------------------------------------------------ light + sky
 D.objects["sun"].data.energy = 3.4
+for x in D.lights:
+    if x.name.startswith("fx_light"):
+        x.use_shadow = False
 D.objects["sun"].data.angle = 0.0          # hard shadow edge
 D.objects["nebula_rim"].data.energy = 0.9
 D.objects["nebula_fill"].data.energy = 0.12
