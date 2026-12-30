@@ -273,7 +273,7 @@ $BLENDER --background output/step3/hegemony/scene_armor.blend \
 AI img2img pass on rendered frames for cinematic flair. Uses Flux 2 Klein in ComfyUI
 with low denoise to preserve geometry while adding detail (gritty metal, dramatic lighting).
 
-Script: `bkp/scripts_old/step4_stylize.py` (restore to `scripts/` if needed).
+The script `step4_stylize.py` is no longer in the repository; the commands below document how it was used.
 
 ```bash
 # Preview one frame
@@ -313,6 +313,49 @@ ffmpeg -y -framerate 24 \
 
 ---
 
+## Step 6 — Cel-Shaded Version — `AUTO`
+
+Same scene, character and camera orbit as step 3, drawn like a comic. EEVEE only (Shader to RGB does not
+exist in Cycles). `scene_armor.blend` is not modified. Hegemony is the only faction with an assembled scene;
+for another one, change `--faction` and check the texture list at the top of `step6a_toon_textures.py`.
+
+```bash
+PY=/home/ubik/localhost/perso/ComfyUI/venv/bin/python     # needs opencv, ComfyUI itself stays off
+F=hegemony
+
+# 6a. Textures reduced to a few solid colours (6 s)
+$PY scripts/step6a_toon_textures.py --faction $F
+
+# 6b. Scene: output/step6/$F/6b_scene/scene_toon.blend, overwritten on each run
+$BLENDER --background output/step3/$F/scene_armor.blend --python-exit-code 1 \
+  --python scripts/step6b_toon_scene.py -- --faction $F
+
+# 6c. Render 120 frames 1080p per camera (about 1 min) + encode
+for cam in front back; do
+  $BLENDER --background output/step6/$F/6b_scene/scene_toon.blend --python-exit-code 1 \
+    --python scripts/step6c_toon_render.py -- --faction $F --camera $cam
+  ffmpeg -n -framerate 24 -i output/step6/$F/6c_$cam/frames/frame_%04d.png \
+    -vf "scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p" \
+    -c:v libx264 -preset slow -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+    -movflags +faststart output/step6/$F/${F}_toon_$cam.mp4
+done
+```
+
+- Light: one hard key light replaces the 14 soft ones, 3 steps (plum shadow, mid, warm light). Walls,
+  ceiling and pillars cast no shadow, otherwise the character walks through dark bands.
+- Outlines: compositor, from depth (silhouettes) and normals (creases).
+- Floor: flat slabs with inked joints instead of the photo texture, which shimmers once flattened.
+- Cameras: `Cam_front` and `Cam_back` are both stored in the file (radius 5 m, -45 to +45 degrees, 35 mm).
+- Existing frames are never overwritten: after a scene change use another `--outdir`.
+
+| Option (6b) | Default | Effect |
+|---|---|---|
+| `--ink` | 1.0 | outline strength, 0 = none |
+| `--crease` | 0.9 | higher = fewer inner lines |
+| `--rim` | 1.0 | orange edge light on the character |
+
+---
+
 ## Directory Structure
 
 ```
@@ -324,14 +367,20 @@ trailer/Hangar-workflow/
 │   ├── step2c_apply_materials.py   ← materials + lighting
 │   ├── step2_skybox.py             ← skybox panoramas
 │   ├── step3_render.py             ← original render script (reference)
+│   ├── step6a_toon_textures.py     ← flat colours for the cel look
+│   ├── step6b_toon_scene.py        ← cel materials, light, outlines, cameras
+│   ├── step6c_toon_render.py       ← cel render
 │   └── dump_bones.py               ← utility
-├── output/
-│   ├── step1/                      ← armored character model + textures
-│   ├── step2/                      ← hangar scenes + textures + skyboxes
-│   ├── step3/{faction}/            ← rendered scenes + frames
-│   └── step5/                      ← encoded videos
-└── bkp/                            ← old pipeline artifacts (safe to delete)
+└── output/
+    ├── step1/                      ← armored character model + textures
+    ├── step2/                      ← hangar scenes + textures + skyboxes
+    ├── step3/{faction}/            ← rendered scenes + frames
+    ├── step5/                      ← encoded videos
+    └── step6/{faction}/            ← cel-shaded version
 ```
+
+Texture paths inside the `.blend` files are relative, so the folder can be renamed. `*_atlas.png` files
+from step 2b are only cut into tiles and can be deleted afterwards.
 
 ---
 
