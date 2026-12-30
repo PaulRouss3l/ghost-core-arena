@@ -34,6 +34,26 @@ STARSECTOR_DIR=/home/ubik/Downloads/starsector
 
 ---
 
+## Rebuild
+
+Only the final files and the chosen AI images are kept. Everything between them comes back with one command
+(about 2 min, ComfyUI stopped, about 700 MB):
+
+```bash
+scripts/rebuild.sh            # works in output/rebuild/, the kept files are not touched
+```
+
+It runs, with the final settings: 2b 8a(`--meta-only`) 8b, 8c 8d 7a, 4a, 3a 2c 2d 3b, 4b 5a 8e 8h 8i 7b. Tested on 2026-12-30 against
+the kept scene: same 260 objects at the same place, same cel image. The AI images themselves (steps 2a, 4a, 8a) are not reproducible to the
+pixel, which is why the chosen ones are kept. To change one step, rerun it and the following ones inside `output/rebuild/`.
+
+The files of the ship without weapons (`eradicator_shot.blend`, `eradicator_toon.blend`, step 2-4 maps) are also in git at commit `06a6e67`:
+`git checkout 06a6e67 -- trailer/Eradicator-workflow/output/step5` (then `git restore --staged` them).
+
+The sections below are the trace of every step, with paths of outputs that may no longer be there.
+
+---
+
 ## Pipeline Overview
 
 ```
@@ -57,6 +77,16 @@ Step 5: Scene assembly + camera
 
 Step 6: Encode
   6:   AUTO   — ffmpeg → MP4
+
+Step 7: Cel-shaded version
+  7:   AUTO   — flat textures, toon scene, EEVEE render
+
+Step 8: Weapons, stern, turret animation
+  8a:  AUTO + MANUAL — Flux 2 redraw of the weapon sprites, choice of the best one
+  8b-8d: AUTO — depth → pieces → meshes
+  8e:  AUTO + MANUAL — mount on the ship (torpedoes and needler placed by hand, values in weapons.json)
+  8h:  AUTO   — hard-surface engine bays
+  8i:  AUTO   — turrets aim at the camera, camera follows the ship centre
 ```
 
 ---
@@ -425,6 +455,75 @@ after a scene change use another `--outdir`.
 
 ---
 
+## Step 8: Weapons (AI + scripts)
+
+Loadout read from in-game screenshots: 5 Reaper torpedoes, 2 Heavy Maulers, 1 Hypervelocity Driver, 2 Railguns,
+1 Light Needler, 4 Vulcans. Same method as the ship: HD redraw, depth, then solid objects.
+
+`reference/weapons/` holds copies of the game sprites. They are the native resolution (14 to 42 px): the game has nothing larger.
+Weapon, slot and turret angle were identified by matching the sprites on the screenshot, result in `scripts/weapons.json`.
+
+```bash
+PY=../../../../ComfyUI/venv/bin/python
+$PY scripts/step8a_weapon_redraw.py --seeds 1 2 3 4 5     # ComfyUI running; then choose: "pick" in weapons.json (manual)
+$PY scripts/step8b_weapon_depth.py --comfy ../../../../ComfyUI   # ComfyUI stopped (GPU memory)
+$PY scripts/step8c_weapon_parts.py
+blender --background --python-exit-code 1 --python scripts/step8d_weapon_mesh.py
+blender --background output/step5/5a_scene/eradicator_shot.blend --python-exit-code 1 --python scripts/step8e_mount.py
+blender --background output/step8/8e_scene/eradicator_armed.blend --python-exit-code 1 \
+  --python scripts/step5b_render.py -- --quality low --outdir output/step8/8f_preview/frames
+scripts/step6b_encode.sh output/step8/8f_preview/frames output/step8/8f_preview/eradicator_armed_preview.mp4 0 640
+```
+
+- **8a**: Flux 2 Klein redraw of each sprite. Exact pixels depend on the prompt: the kept images are in `output/step8/8a_redraw/`.
+- **8b**: MoGe-2 sees the floor of the redraw, so heights are absolute. GrabCut gives the silhouette.
+- **8c**: barrels, coil and torpedo are cut out of the relief and become true round pieces; the body is filled in below them.
+  Hand-set values in `scripts/weapon_parts.json`.
+- **8d**: closed meshes (QA prints `non_manifold=0`), origin on the turret pivot. Steep faces use a blurred colour, not a stretched picture.
+- **8e**: positions from `eradicator.ship`. One empty per slot (`WS 005`...): rotate it around Z to aim a turret in the GUI.
+- Torpedoes and needler were placed by hand in the GUI. Their offsets are copied in `weapons.json` (third value of the slot),
+  so 8e rebuilds the same scene. 8e overwrites `eradicator_armed.blend`: copy any new GUI edit there first.
+- The preview has no grain: `step6b_encode.sh` grain needs 1920 px frames.
+
+### 8h. Hard-surface stern
+
+```bash
+blender --background output/step8/8e_scene/eradicator_armed.blend --python-exit-code 1 --python scripts/step8h_stern.py
+```
+
+The AI relief melted the engine bays. The hull is flattened there, and real parts (pipes, girders, clamps, bolts, steel radiators at the end of the arms)
+are built on top. They were traced by hand on the HD texture: `scripts/stern.json`, left side, mirrored by the script.
+`soft` rounds the edges of the large parts to sit closer to the hull relief; keep `wave` low, 0.55 looked twisted.
+Output: `output/step8/8h_stern/eradicator_armed_stern.blend`.
+
+### 8i. Turrets aim at the camera
+
+```bash
+blender --background output/step8/8h_stern/eradicator_armed_stern.blend --python-exit-code 1 --python scripts/step8i_aim.py -- --check
+```
+
+Maulers, driver and railguns turn between frames 64 and 154, then follow the camera until the end. Yaw is keyed on the slot
+empty, elevation on `WS 00x elevation`. Timing in `scripts/aim.json`. `--check` tests every frame for turrets touching each
+other, and lifted barrels touching the hull (expected: `none`). Output: `output/step8/8i_aim/eradicator_armed_aim.blend`;
+the hand-edited scene of 8e is only read.
+
+The camera now stays on the ship centre (`camera` in `scripts/aim.json`): fixed target, and a path that ends nearer to
+the turrets than step 5a (version B; version A kept the path of step 5a and was less striking).
+
+### Cel-shaded armed ship
+
+```bash
+$PY scripts/step7a_toon_textures.py                                     # hull + nebula
+$PY scripts/step7a_toon_textures.py --weapons output/step8/8c_parts     # weapon_*.png in output/step7/7a_textures
+blender --background output/step8/8i_aim/eradicator_armed_aim.blend --python-exit-code 1 \
+  --python scripts/step7b_toon_scene.py -- --output output/step8/8g_toon_scene/eradicator_armed_toon.blend
+blender --background output/step8/8g_toon_scene/eradicator_armed_toon.blend --python-exit-code 1 \
+  --python scripts/step7c_toon_render.py -- --scale 50 --outdir output/step8/8n_toon_preview/frames
+scripts/step6b_encode.sh output/step8/8n_toon_preview/frames output/step8/8n_toon_preview/eradicator_toon_preview.mp4 0 960
+```
+
+---
+
 ## Directory Structure
 
 ```
@@ -447,23 +546,30 @@ trailer/Eradicator-workflow/
 │   ├── step6b_encode.sh            ← MP4 with film grain
 │   ├── step7a_toon_textures.py     ← flat colours for the cel look
 │   ├── step7b_toon_scene.py        ← cel materials, outlines, flames
-│   └── step7c_toon_render.py       ← cel render
-├── output/
-│   ├── step2/2a_upscale/           ← 8x sprite
-│   ├── step2_hd/                   ← chosen redraw, 16x texture, depth, height map
-│   ├── step3_hd/                   ← metallic + roughness maps, QA renders
-│   ├── step4/                      ← nebula + stars maps, QA renders
-│   ├── step5/5a_scene/eradicator_shot.blend  ← the final scene, textures packed inside
-│   ├── step5/frames/               ← rendered frames
-│   ├── step6/eradicator_space.mp4  ← final video
-│   └── step7/                      ← cel-shaded version
-└── reference/                      ← game sprite copies for convenience
+│   ├── step7c_toon_render.py       ← cel render
+│   ├── weapons.json, weapon_parts.json  ← loadout, hand-set weapon values
+│   ├── step8a_weapon_redraw.py     ← HD redraw of the weapon sprites
+│   ├── step8b_weapon_depth.py      ← masks + depth
+│   ├── step8c_weapon_parts.py      ← pieces + textures
+│   ├── step8d_weapon_mesh.py       ← weapon meshes
+│   ├── step8e_mount.py             ← weapons on the ship
+│   ├── stern.json, step8h_stern.py ← hard-surface engine bays
+│   ├── aim.json, step8i_aim.py     ← turrets aim at the camera
+│   └── rebuild.sh                  ← all of the above, from the kept files
+├── output/                         ← kept files only
+│   ├── step2_hd/2a_enhance, 2a_upscale       ← chosen redraw, 16x texture
+│   ├── step4/4a_skybox/candidates            ← the 2 chosen nebulae
+│   ├── step6/eradicator_space.mp4            ← final video, realistic, no weapons
+│   ├── step7/7d_1080p/eradicator_toon_1080p.mp4  ← final video, cel, no weapons
+│   └── step8/
+│       ├── 8a_redraw/                        ← chosen weapon redraws
+│       ├── 8i_aim/eradicator_armed_aim.blend ← FINAL SCENE, realistic (Cycles)
+│       ├── 8g_toon_scene/eradicator_armed_toon.blend  ← FINAL SCENE, cel (EEVEE)
+│       └── 8n_toon_preview/*.mp4             ← validated 960x540 preview of the armed ship
+└── reference/                      ← game sprite copies
 ```
 
----
-
-Only the two final `.blend` files are kept (`step5/5a_scene`, `step7/7b_scene`): the intermediate ones (hull, detailed ship, space) come back by
-running steps 2 to 4 again. Not in git (see `.gitignore`): `frames/`, `*.npz`, QA renders.
+Textures are packed in both `.blend` files. `.gitignore` lists what is versioned.
 
 ---
 
@@ -478,9 +584,7 @@ running steps 2 to 4 again. Not in git (see `.gitignore`): `frames/`, `*.npz`, Q
 
 | Step | Status |
 |------|--------|
-| 2.5D ship, HD texture + relief | Done |
-| Space environment | Done |
-| Scene + camera | Done: `output/step5/5a_scene/eradicator_shot.blend` |
-| Render | Done: 180 frames 1080p in `output/step5/frames/` |
-| Encode | Done: `output/step6/eradicator_space.mp4` (grain 10) |
-| Cel-shaded version | Done: `output/step7/7d_1080p/eradicator_toon_1080p.mp4` |
+| Ship without weapons, realistic | Done: `output/step6/eradicator_space.mp4` (1080p, grain 10) |
+| Ship without weapons, cel | Done: `output/step7/7d_1080p/eradicator_toon_1080p.mp4` (1080p) |
+| Armed ship, stern, turrets, camera B | Scene validated: `8i_aim` (realistic), `8g_toon_scene` (cel) |
+| Armed ship, 1080p render | To do, on request (steps 5b / 7c on the scenes above) |

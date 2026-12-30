@@ -374,10 +374,14 @@ trailer/Hangar-workflow/
 └── output/
     ├── step1/                      ← armored character model + textures
     ├── step2/                      ← hangar scenes + textures + skyboxes
-    ├── step3/{faction}/            ← rendered scenes + frames
+    ├── step3/{faction}/            ← scene_armor.blend, final realistic scene
     ├── step5/                      ← encoded videos
-    └── step6/{faction}/            ← cel-shaded version
+    └── step6/{faction}/            ← cel-shaded version: 6b_scene/scene_toon.blend + 2 videos
 ```
+
+Frames and `6a_textures` are deleted once encoded (see `.gitignore`): rerun step 3 (about 8 min) or 6a + 6c (about 1 min).
+The step 3 frames of Hegemony are also in git at commit `06a6e67`. Textures are packed in `scene_armor.blend` and `scene_toon.blend`.
+Kept on purpose: `step1/` (Trellis, Mixamo and downloads are manual) and `step2/` (hangars of the 5 factions still to do, about 2 h of AI).
 
 Texture paths inside the `.blend` files are relative, so the folder can be renamed. `*_atlas.png` files
 from step 2b are only cut into tiles and can be deleted afterwards.

@@ -2,6 +2,8 @@
 
   blender --background output/step5/5a_scene/eradicator_shot.blend --python-exit-code 1 \
     --python scripts/step7b_toon_scene.py
+
+Armed ship: same command on step8/8e_scene/eradicator_armed.blend, with --output.
 """
 import argparse
 import math
@@ -74,7 +76,18 @@ def lit(t, shader):
     return s.outputs[0]
 
 
-def toon(mat, base, gloss):
+def patches(t, c):
+    """Uneven flat patches, like the palette of the hull texture."""
+    n = t.nodes
+    tc, k = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeTexNoise")
+    t.links.new(tc.outputs["Object"], k.inputs["Vector"])
+    k.inputs["Scale"].default_value, k.inputs["Detail"].default_value, k.inputs["Distortion"].default_value = 26, 1.5, .6
+    grey = sum(c) / 3
+    tint = lambda f, s: tuple(min(1, (v * s + grey * (1 - s)) * f) for v in c)
+    return ramp(t, k.outputs[0], [(0, tint(.42, .8)), (.38, tint(.70, .85)), (.47, c), (.57, tint(1.25, .72)), (.65, tint(1.05, .45))])
+
+
+def toon(mat, base, gloss, side=None, patchy=False):
     """Flat colour x 3 light steps (cold shadow, mid, light) + a hard highlight."""
     t = fresh(mat)
     n = t.nodes
@@ -82,8 +95,19 @@ def toon(mat, base, gloss):
         tex = n.new("ShaderNodeTexImage")
         tex.image = image(base)
         base = tex.outputs[0]
+        if side:        # weapons: steep faces have their own colour, see step8d
+            sd, xf, sep = n.new("ShaderNodeTexImage"), n.new("ShaderNodeVectorTransform"), n.new("ShaderNodeSeparateXYZ")
+            sd.image = image(side)
+            xf.vector_type, xf.convert_from, xf.convert_to = "NORMAL", "WORLD", "OBJECT"
+            t.links.new(n.new("ShaderNodeNewGeometry").outputs["Normal"], xf.inputs["Vector"])
+            t.links.new(xf.outputs["Vector"], sep.inputs["Vector"])
+            k = n.new("ShaderNodeMath")
+            k.operation = "LESS_THAN"
+            k.inputs[1].default_value = 0.3
+            t.links.new(sep.outputs["Z"], k.inputs[0])
+            base = mix(t, "MIX", base, sd.outputs[0], k.outputs[0])
     else:
-        base = (*base, 1)
+        base = patches(t, base) if patchy else (*base, 1)
     d = n.new("ShaderNodeBsdfDiffuse")
     d.inputs["Color"].default_value = (1, 1, 1, 1)
     c = mix(t, "MULTIPLY", base, ramp(t, lit(t, d), [
@@ -100,9 +124,17 @@ def toon(mat, base, gloss):
 for name, base, gloss in (("hull_top", "hull_toon", 0.22), ("hull_belly", "hull_toon", 0.22),
                           ("hull_side", "hull_toon", 0.22), ("debris_hull", "hull_toon", 0.15),
                           ("debris_torn_metal", (0.10, 0.08, 0.09), 0.2),
-                          ("nozzle_metal", (0.17, 0.15, 0.17), 0.35)):
+                          ("nozzle_metal", (0.17, 0.15, 0.17), 0.35),
+                          ("muzzle_metal", (0.33, 0.33, 0.36), 0.35), ("muzzle_bore", (0.012, 0.01, 0.02), 0.0)):
     if name in D.materials:
         toon(D.materials[name], base, gloss)
+TOON_STERN = {"paint": (.56, .195, .105), "tan": (.44, .31, .225), "steel": (.30, .29, .32), "dark": (.060, .052, .070),
+              "copper": (.50, .155, .055), "fin": (.50, .49, .52), "floor": (.022, .016, .028)}
+for m in list(D.materials):         # weapons of step 8, if the scene has them
+    if m.name.startswith("weapon_") and m.users:
+        toon(m, m.name + "_color", 0.25, m.name + "_side")
+    elif m.name.startswith("stern_") and m.users:       # rebuilt stern, see step8h
+        toon(m, TOON_STERN[m.name[6:]], 0.25, patchy=m.name[6:] in ("paint", "tan", "steel"))
 
 
 def flat(mat, colour, back_only):

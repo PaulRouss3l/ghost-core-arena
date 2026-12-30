@@ -1,0 +1,20 @@
+{
+  "_doc": "Turrets that turn to the camera. start / end: frames of the move, then the turret keeps following the camera. turn: cw or ccw seen from above (default: shortest). hop: extra elevation in the middle of the move, degrees, to pass over a neighbour. Per weapon, sprite px in turret space (forward, up): pivot = elevation axis, lift = pieces that go up (all = whole turret), muzzle = height of the barrel axis, bore = hole radius.",
+  "camera": {
+    "_doc": "[frame, x, y, z] in Blender units. target: point the camera looks at (ship centre). path: camera positions; without it, the path of step 5a is kept. (This one ends closer to the turrets than step 5a.)",
+    "target": [[1, 0, 0, 0]],
+    "path": [[-29, 1.494, 1.80, 0.898], [90, 1.30, 0.15, 0.78], [210, 0.92, -1.25, 0.72]]
+  },
+  "weapons": {
+    "heavymauler": {"pivot": [-5.0, 9.2], "lift": ["gun"], "muzzle": 9.2, "bore": 1.15},
+    "hveldriver": {"pivot": [0.0, 2.0], "lift": ["all"], "muzzle": 7.1, "bore": 0.75},
+    "railgun": {"pivot": [3.0, 5.0], "lift": ["coil"], "muzzle": 5.0, "bore": 1.15}
+  },
+  "turrets": {
+    "WS 005": {"start": 72, "end": 148},
+    "WS 006": {"start": 64, "end": 144},
+    "WS 007": {"start": 80, "end": 154},
+    "WS 010": {"start": 94, "end": 154, "hop": 15},
+    "WS 011": {"start": 78, "end": 138}
+  }
+}

@@ -3,6 +3,7 @@
 Run with the ComfyUI venv python (needs opencv):  $PY scripts/step7a_toon_textures.py
 """
 import argparse
+import glob
 import os
 
 import cv2
@@ -42,8 +43,19 @@ p.add_argument("--sky", default="output/step4/4a_skybox/nebula_4k.png")
 p.add_argument("--outdir", default="output/step7/7a_textures")
 p.add_argument("--colours", type=int, default=13, help="hull palette size")
 p.add_argument("--sky-colours", type=int, default=14)
+p.add_argument("--weapons", help="folder of step 8c: flatten only the weapon textures")
 a = p.parse_args()
 os.makedirs(a.outdir, exist_ok=True)
+
+if a.weapons:
+    for f in sorted(glob.glob(f"{a.weapons}/*_color.png") + glob.glob(f"{a.weapons}/*_side.png")):
+        im = cv2.imread(f)
+        side = f.endswith("_side.png")
+        im = cv2.resize(im, (512, 512), interpolation=cv2.INTER_AREA)
+        im = flatten(im, 3 if side else 6, 9, 28, 3, 1.35, 8 if side else 2.5, 2.0)
+        cv2.imwrite(f"{a.outdir}/weapon_{os.path.basename(f)}", im)
+        print("QA", os.path.basename(f), len(np.unique(im.reshape(-1, 3), axis=0)), "colours")
+    raise SystemExit
 
 hull = flatten(cv2.imread(a.hull), a.colours, 9, 28, 3, 1.35, 2.5, 2.0)
 cv2.imwrite(f"{a.outdir}/hull_toon.png", hull)
