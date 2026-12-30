@@ -372,6 +372,59 @@ overwrites a video). 24 fps, H.264, BT.709.
 
 ---
 
+## Step 7 — Cel-Shaded Version
+
+Same ship, camera and debris as the final shot, drawn like a comic. EEVEE only (the light steps use
+Shader to RGB, which Cycles does not have). Nothing here changes steps 1 to 6.
+
+### 7a. Flat textures — `AUTO`
+
+```bash
+$PY scripts/step7a_toon_textures.py      # about 20 s
+```
+
+Reduces the hull texture and the nebula to a few solid colours: `--colours` (13), `--sky-colours` (14).
+
+### 7b. Scene — `AUTO`
+
+```bash
+$BLENDER --background output/step5/5a_scene/eradicator_shot.blend \
+  --python-exit-code 1 --python scripts/step7b_toon_scene.py
+```
+
+Output: `output/step7/7b_scene/eradicator_toon.blend` (overwritten on each run).
+
+- Light: 3 hard steps (cold shadow, mid, light) plus a hard highlight.
+- Outlines: compositor, from distance (silhouettes) and normals (creases).
+- Flames: 3 nested solid shapes, redrawn every 2 frames like hand-drawn animation.
+- No motion blur, `Standard` view transform (AgX would wash out the flat colours).
+
+| Option | Default | Effect |
+|---|---|---|
+| `--ink` | 1.0 | outline strength, 0 = none |
+| `--crease` | 0.75 | higher = fewer inner lines |
+| `--nebula` / `--stars` | 1.0 / 2.5 | brightness |
+
+### 7c. Render + encode — `AUTO`
+
+```bash
+$BLENDER --background output/step7/7b_scene/eradicator_toon.blend \
+  --python-exit-code 1 --python scripts/step7c_toon_render.py    # --start / --end to split
+scripts/step6b_encode.sh output/step7/7c_preview/frames output/step7/7c_preview/toon_preview.mp4 0 960
+```
+
+Full size version (`7d_1080p`): same render with `-- --outdir output/step7/7d_1080p/frames`, then
+
+```bash
+scripts/step6b_encode.sh output/step7/7d_1080p/frames output/step7/7d_1080p/eradicator_toon_1080p.mp4 0
+```
+
+Frames are 1920x1080 at 16 samples (about 1 min 15 in two parallel halves on an RTX 5060). The preview is
+encoded without grain at 960x540, which also smooths the outlines. Existing frames are never overwritten:
+after a scene change use another `--outdir`.
+
+---
+
 ## Directory Structure
 
 ```
@@ -391,7 +444,10 @@ trailer/Eradicator-workflow/
 │   ├── step4b_scene.py             ← sky, lights, debris
 │   ├── step5a_camera.py            ← traveling camera
 │   ├── step5b_render.py            ← preview / final render
-│   └── step6b_encode.sh            ← MP4 with film grain
+│   ├── step6b_encode.sh            ← MP4 with film grain
+│   ├── step7a_toon_textures.py     ← flat colours for the cel look
+│   ├── step7b_toon_scene.py        ← cel materials, outlines, flames
+│   └── step7c_toon_render.py       ← cel render
 ├── output/
 │   ├── step2/2a_upscale/           ← 8x sprite
 │   ├── step2_hd/                   ← chosen redraw, 16x texture, depth, height map
@@ -399,13 +455,14 @@ trailer/Eradicator-workflow/
 │   ├── step4/                      ← nebula + stars maps, QA renders
 │   ├── step5/5a_scene/eradicator_shot.blend  ← the final scene, textures packed inside
 │   ├── step5/frames/               ← rendered frames
-│   └── step6/eradicator_space.mp4  ← final video
+│   ├── step6/eradicator_space.mp4  ← final video
+│   └── step7/                      ← cel-shaded version
 └── reference/                      ← game sprite copies for convenience
 ```
 
 ---
 
-Only the final `.blend` is kept: the intermediate ones (hull, detailed ship, space) come back by
+Only the two final `.blend` files are kept (`step5/5a_scene`, `step7/7b_scene`): the intermediate ones (hull, detailed ship, space) come back by
 running steps 2 to 4 again. Not in git (see `.gitignore`): `frames/`, `*.npz`, QA renders.
 
 ---
@@ -426,3 +483,4 @@ running steps 2 to 4 again. Not in git (see `.gitignore`): `frames/`, `*.npz`, Q
 | Scene + camera | Done: `output/step5/5a_scene/eradicator_shot.blend` |
 | Render | Done: 180 frames 1080p in `output/step5/frames/` |
 | Encode | Done: `output/step6/eradicator_space.mp4` (grain 10) |
+| Cel-shaded version | Done: `output/step7/7d_1080p/eradicator_toon_1080p.mp4` |
