@@ -316,7 +316,7 @@ ffmpeg -y -framerate 24 \
 ## Directory Structure
 
 ```
-trailer/3D-workflow/
+trailer/Hangar-workflow/
 ├── README.md
 ├── scripts/
 │   ├── step2a_hangar_geo.py        ← hangar corridor geometry
