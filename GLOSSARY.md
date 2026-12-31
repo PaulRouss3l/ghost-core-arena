@@ -96,6 +96,11 @@ _Avoid_: bot, AI opponent
 
 **Ghost Core** _(item)_
 The same core, taken home as the reward for winning a Run. Between an Alpha and a Beta core.
+Captains an automated ship.
+
+**Ghost Earnings**
+Credits a player's Ghost Fleets earn by beating other players, collected at the Arena.
+_Avoid_: offline rewards, passive income
 
 **Arena**
 The place in the campaign where the player starts Runs. Shares its station with Slay the Sector's
