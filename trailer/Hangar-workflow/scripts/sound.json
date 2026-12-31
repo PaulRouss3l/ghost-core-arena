@@ -1,0 +1,37 @@
+{
+  "_doc": "Sound mix of step 7b. Files are read from the game folder (sounds/), never copied in this repository. db: level. speed: 1 = original pitch.",
+  "steps": {
+    "_doc": "layers of one footstep, all levelled to the same peak before db. Several files: one is picked per step, never twice in a row. delay: seconds after the contact.",
+    "sole": {"files": ["soe/eventide_footstep1.ogg", "soe/eventide_footstep2.ogg", "soe/eventide_footstep3.ogg", "soe/eventide_footstep4.ogg", "soe/eventide_footstep5.ogg"], "speed": 1.0, "db": -10},
+    "weight": {"files": ["sfx_cargo/cargo_marines_pickup.ogg"], "speed": 0.9, "lowpass": 400, "db": -24},
+    "gear": {"files": ["sfx_cargo/cargo_small_arms_pickup.ogg"], "speed": 1.1, "highpass": 1200, "db": -27, "delay": 0.05},
+    "cloth": {"files": ["soe/eventide_cloth_movement1.ogg", "soe/eventide_cloth_movement2.ogg", "soe/eventide_cloth_movement3.ogg", "soe/eventide_cloth_movement4.ogg"], "speed": 0.9, "db": -25, "delay": -0.22}
+  },
+  "delay_frames": 1,
+  "room": {"_doc": "echo of the hangar: seconds until silence, share of the sound", "seconds": 1.6, "db": -13},
+  "ambience": [
+    {"_doc": "machines", "file": "sfx_terrain/campaign_location-gate_loop_standby.ogg", "db": -29, "drive": 4},
+    {"_doc": "station", "file": "sfx_terrain/campaign_location-station_03_market_02.ogg", "db": -35},
+    {"_doc": "air", "file": "soe/eventide_ambience_wind.ogg", "db": -36}
+  ],
+  "machines": {
+    "_doc": "work in the hangar, placed between the footsteps. at: seconds. x: -1 left .. 1 right. echo: db of the echo, far away when higher than db",
+    "loops": [{"_doc": "hydraulics, comes and goes", "file": "sfx_systems/maneuvering_jets_loop.ogg", "speed": 0.8, "db": -35, "x": -0.6, "period": 1.9}],
+    "hits": [
+      {"_doc": "clamp", "file": "sfx_refit/refit_ballistic_01.ogg", "at": 0.68, "x": -0.8, "db": -21, "echo": -17},
+      {"_doc": "loader", "file": "sfx_systems/ammo_feeder_oneshot.ogg", "at": 1.32, "x": 0.8, "db": -22, "echo": -20},
+      {"_doc": "metal plates", "file": "sfx_cargo/cargo_metals_drop.ogg", "at": 2.95, "x": 0.5, "db": -25, "echo": -19},
+      {"_doc": "tool", "file": "sfx_refit/refit_missile_01.ogg", "at": 3.62, "x": -0.7, "db": -24, "echo": -20},
+      {"_doc": "latch", "file": "sfx_refit/refit_fighter_02_install.ogg", "at": 4.36, "x": 0.7, "db": -23, "echo": -20}
+    ]
+  },
+  "takeoff": {
+    "_doc": "a ship leaves behind the walls: ignition, the engine climbs until peak, then flies away. x: from, to. muffle: low-pass in Hz, at the start and at the peak",
+    "ignition": {"file": "sfx_engines/engine_boost_02.ogg", "db": -24},
+    "engine": {"file": "sfx_engines/engine_02_midtek_02_destroyer.ogg", "db": -26},
+    "roar": {"file": "sfx_abilities/ability-emergency_burn_02_loop.ogg", "db": -29},
+    "start": 0.45, "peak": 3.0, "end": 5.6, "pitch": [0.7, 1.25, 1.0], "x": [-0.7, 0.8], "muffle": [350, 1800], "echo": -7
+  },
+  "loudness": -23.5,
+  "peak_db": -1.5
+}

@@ -4,3 +4,5 @@ __pycache__/
 output/step3/**/orbit_frames*/
 output/step6/**/6a_textures/
 output/step6/**/frames/
+# sound made from the game files: license of Fractal Softworks, public repository
+output/step7/

@@ -356,6 +356,27 @@ done
 
 ---
 
+## Step 7 — Sound: Footsteps + Hangar — `AUTO`
+
+```bash
+# 7a. Frames where the feet land: output/step7/$F/steps.json (7 steps for Hegemony)
+$BLENDER --background output/step6/$F/6b_scene/scene_toon.blend --python-exit-code 1 \
+  --python scripts/step7a_footsteps.py -- --faction $F
+
+# 7b. Mix + copy of the video with sound (a few seconds, picture not re-encoded)
+for cam in front back; do
+  $PY scripts/step7b_sound_mix.py --game ~/Downloads/starsector --faction $F --camera $cam \
+    --video output/step6/$F/${F}_toon_$cam.mp4 --output output/step7/$F/${F}_toon_${cam}_sound.mp4
+done
+```
+
+- One footstep = 4 game sounds: sole (Eventide duel), weight and gear (marines, small arms), cloth. Hangar echo is generated.
+- Background: hydraulics, clamps, loader and metal plates placed between the steps, and a ship that takes off behind the walls (peak at 3 s).
+- Levels, files and `delay_frames` are in `scripts/sound.json`. Expected QA: 5.00 s, -23.5 LUFS (quieter than the Eradicator shot, on purpose).
+- **License**: the sounds belong to Fractal Softworks. `output/step7/` is not versioned (public repository): ask them before publishing.
+
+---
+
 ## Directory Structure
 
 ```
@@ -370,13 +391,16 @@ trailer/Hangar-workflow/
 │   ├── step6a_toon_textures.py     ← flat colours for the cel look
 │   ├── step6b_toon_scene.py        ← cel materials, light, outlines, cameras
 │   ├── step6c_toon_render.py       ← cel render
+│   ├── step7a_footsteps.py         ← frames where the feet land
+│   ├── step7b_sound_mix.py         ← sound from the game files, settings in sound.json
 │   └── dump_bones.py               ← utility
 └── output/
     ├── step1/                      ← armored character model + textures
     ├── step2/                      ← hangar scenes + textures + skyboxes
     ├── step3/{faction}/            ← scene_armor.blend, final realistic scene
     ├── step5/                      ← encoded videos
-    └── step6/{faction}/            ← cel-shaded version: 6b_scene/scene_toon.blend + 2 videos
+    ├── step6/{faction}/            ← cel-shaded version: 6b_scene/scene_toon.blend + 2 videos
+    └── step7/{faction}/            ← videos with sound, local only
 ```
 
 Frames and `6a_textures` are deleted once encoded (see `.gitignore`): rerun step 3 (about 8 min) or 6a + 6c (about 1 min).
