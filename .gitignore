@@ -9,3 +9,7 @@
 __pycache__/
 /art/raw/
 /.cache/
+/server/**/build/
+/server/**/.gradle/
+/server/.kotlin/
+/server/data/

@@ -1,0 +1,8 @@
+# Caddy gets the certificate by itself and allows TLS 1.2 and 1.3 by default. The game needs 1.2.
+# No access log on purpose: the privacy note promises that addresses are not kept.
+ARENA_DOMAIN {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy 127.0.0.1:8080
+}

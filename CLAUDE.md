@@ -12,6 +12,8 @@ Domain terms: `GLOSSARY.md`.
 - Build: `./build.sh` → compiles `src/` into `jars/GhostCoreArena.jar`, then runs the static
   validator. Must report **0 errors** after every change. `./build.sh --strict` before a release.
 - Test the rules: `./test.sh` (JUnit, no game needed); `--sim` prints what the Shop's numbers give.
+- Server: `server/gradle.sh test` (own JDK 25 and Gradle in `.cache/`); see `server/README.md`. Run it after
+  any change in the `rules` package too.
 - Run (debug, attach on `:5005`): `./run.sh`. In VSCode: F5 "Debug Starsector".
 - After an in-game test: `python3 tools/log_scan.py --mod .` triages `starsector.log`.
   Mod lines start with `[GhostCoreArena]`.

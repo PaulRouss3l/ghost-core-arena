@@ -9,6 +9,7 @@ import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.ghostcorearena.rules.BotPlayer;
 import com.ghostcorearena.rules.PoolShip;
+import com.ghostcorearena.rules.RunGoal;
 import com.ghostcorearena.rules.RunShip;
 import com.ghostcorearena.rules.ShipPool;
 import com.ghostcorearena.rules.Shop;
@@ -18,8 +19,8 @@ import com.ghostcorearena.util.GCALog;
 
 /** Starts, finds and ends the Run of the current save. */
 public final class RunManager {
-    public static final int WINS = 10;
-    public static final int LOSSES = 3;
+    public static final int WINS = RunGoal.WINS;
+    public static final int LOSSES = RunGoal.LOSSES;
     private RunManager() {}
 
     private static MemoryAPI memory() {

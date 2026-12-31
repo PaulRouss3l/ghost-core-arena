@@ -1,0 +1,27 @@
+[Unit]
+Description=Ghost Core Arena server
+After=network.target
+
+[Service]
+User=arena
+Environment=JAVA_HOME=/opt/arena/jdk
+Environment=GCA_DATA=/var/lib/arena
+Environment=GCA_PORT=8080
+Environment=GCA_MIN_VERSION=0.1.0
+ExecStart=/opt/arena/server/bin/arena-server
+# 143 is what Java answers to a normal stop.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+StateDirectory=arena
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=512M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

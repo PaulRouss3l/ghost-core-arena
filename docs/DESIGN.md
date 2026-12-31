@@ -95,7 +95,7 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
   most recent.
 - **Fingerprint**: sha256 of game version + sorted `id@version`, ignoring utility mods.
 - **Bot Fleet** when nobody fits: a simulated player shops Cycle by Cycle under the real rules, so its
-  fleet always respects the budget. The code is shared, so it also works offline.
+  fleet always respects the budget. The game always builds it, online or not.
 - The opponent is fixed per Run and Cycle. The first result received is final. An interrupted fight may
   be retried once, then counts as a loss.
 
@@ -104,7 +104,9 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 - Elo, starts at 1000, one per player across all mod sets. Applied when the Run ends, or at the 10th win:
   sum over fights of `K × (result − expected)`, K = 32 for the first 5 Runs, then 16.
 - Bot fights and Endless do not count. A player's own Ghost Fleets never cost them Rating.
-- A closed or abandoned Run counts the fights played plus one loss, scored as if against an equal.
+- A closed or abandoned Run counts the fights played plus one loss, scored as if against an equal. A Run closed
+  after 15 days that never sent a fleet costs nothing: it mostly comes from going back to an older save.
+- A Run against bots only leaves the Rating alone and does not put the player on the Ladder.
 
 ## Rewards ([#10](https://github.com/PaulRouss3l/ghost-core-arena/issues/10))
 
@@ -143,14 +145,15 @@ opponent, unrated fight, result waiting, connection back.
 - **Identity**: random token in the game's common folder, hashed on the server. Name prefilled with the
   character's, 3 to 20 characters. The licence key is never read.
 - **Calls**: `POST /players`, `GET|PATCH|DELETE /players/me`, `GET /players/me/earnings`, `POST /rulesets`,
-  `POST /runs`, `POST /runs/{id}/cycles/{n}/fleet|start|result`, `GET /ladder`, plus one to report a name.
-  All under `/v1`.
+  `POST /runs`, `POST /runs/{id}/cycles/{n}/fleet|start|result|report`, `POST /runs/{id}/end`, `GET /ladder`.
+  All under `/v1`; details in `../server/README.md`.
 - **Unreachable mid-Run**: known opponent, fight on and send the result later; else a bot. The Run always
   continues.
-- **Checks**: Ship Pool, standard variant, DP Limit, reachable Tier, officers matching Star Levels, fleet
-  value within the Fragments earned. A refused fleet is not stored, its Run is unrated, the player is
+- **Checks**: Run Pool (right size per Rarity, fixed at the start), DP Limit, reachable Tier, officers matching Star Levels, fleet
+  value within the Fragments earned. Variants are never sent, so they cannot be faked. A refused fleet is not stored, its Run is unrated, the player is
   flagged. No automatic ban. Fight results cannot be proven.
-- **Retention**: Ghost Fleets 90 days, inactive players 6 months, IP logs 7 days. Deletion is immediate.
+- **Retention**: Ghost Fleets 90 days, inactive players 6 months. No address is logged. Deletion is immediate,
+  but backups keep a copy for up to 14 days.
 - **Moderation**: "Report this name" on the opponent screen; an admin command renames or deletes a player.
 
 ## Packages (planned)
