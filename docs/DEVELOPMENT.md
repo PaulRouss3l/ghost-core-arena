@@ -32,6 +32,8 @@ adapted for **Linux** and Starsector **0.98a** (bundled Zulu JDK 17).
 | `src/com/ghostcorearena/` | Java sources |
 | `jars/GhostCoreArena.jar` | Build output (referenced by `mod_info.json`) |
 | `build.sh` | Compile `src/` → `jars/GhostCoreArena.jar`, then validate (`--strict` for releases) |
+| `src/com/ghostcorearena/rules/` | The Run's rules, shared with the server: no game API there |
+| `test/`, `test.sh` | Unit tests of the rules (`./test.sh`) and a simulation of bot Runs (`--sim`) |
 | `tools/` | Build/validate/log-scan/package scripts vendored from the starsector-modding skill (`tools/UPSTREAM.md`) |
 | `ghost_core_arena.version` | Version Checker file (hosted raw from GitHub `main`) |
 | `run.sh` | Launch the game from the install dir with a debug agent on `:5005` |

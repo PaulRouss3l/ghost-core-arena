@@ -25,8 +25,9 @@ by an AI. The real campaign fleet is never at risk; only rewards come back.
 
 - **Ship Pool**: all factions' combat hulls, minus restricted, boss, story, automated and civilian ones
   (`CIVILIAN` without `COMBAT`). No D-hulls.
-- **Rarity** from DP: Common ≤6, Uncommon 7–11, Rare 12–17, Epic 18–24, Legendary ≥25. One class up for
-  `rare_bp`, one more for a `rarity` column below 1, capped at Legendary. A server override wins.
+- **Rarity** from the `fleet pts` column: Common ≤6, Uncommon 7–11, Rare 12–17, Epic 18–24, Legendary ≥25.
+  This is not the DP: the DP Limit uses real deployment points (`supplies/rec`). An Aurora has 17 fleet
+  points and costs 30 DP. One class up for `rare_bp`, one more for a `rarity` column below 1, capped at Legendary. A server override wins.
 - **One standard variant per hull**, the same for everyone, chosen by the server. No refit.
 
 ## Shop ([#7](https://github.com/PaulRouss3l/ghost-core-arena/issues/7))
@@ -47,13 +48,14 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 | Tier | Total XP | DP Limit | Offers | Common | Uncommon | Rare | Epic | Legendary |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 0 | 15 | 4 | 70% | 30% | – | – | – |
-| 2 | 2 | 25 | 4 | 50% | 40% | 10% | – | – |
-| 3 | 6 | 40 | 5 | 35% | 40% | 20% | 5% | – |
-| 4 | 12 | 60 | 5 | 20% | 30% | 30% | 17% | 3% |
-| 5 | 20 | 85 | 6 | 10% | 20% | 30% | 28% | 12% |
-| 6 | 30 | 120 | 6 | 5% | 15% | 25% | 30% | 25% |
+| 2 | 4 | 25 | 4 | 50% | 40% | 10% | – | – |
+| 3 | 12 | 40 | 5 | 35% | 40% | 20% | 5% | – |
+| 4 | 24 | 60 | 5 | 20% | 30% | 30% | 17% | 3% |
+| 5 | 40 | 85 | 6 | 10% | 20% | 30% | 28% | 12% |
+| 6 | 60 | 120 | 6 | 5% | 15% | 25% | 30% | 25% |
 
-- +2 XP per Cycle from Cycle 2; 4 Fragments buy 4 XP, any number of times.
+- +2 XP per Cycle from Cycle 2; 4 Fragments buy 4 XP, any number of times. These thresholds replace the
+  ones in #7, with which simulated players reached Tier 6 by Cycle 7 or 8 instead of about Cycle 10.
 - A new Tier raises the DP Limit at once; odds and Offer count change at the next roll.
 - A ship bought over the DP Limit goes to the Bench. With the Bench full, the purchase is refused unless
   it completes a Merge.
@@ -142,8 +144,8 @@ opponent, unrated fight, result waiting, connection back.
 ## Packages (planned)
 
 `com.ghostcorearena`: `run` (Run state), `ui` (panel, menus), `combat` (fleet swap, battle setup), `station`,
-`net` (client, queue to the game thread), `reward`, `util`. The shared module holds the Shop, Rarity, Merge,
-budget check and bot rules, with no game API.
+`net` (client, queue to the game thread), `reward`, `util`. The shared module is the `rules` package: Shop,
+Rarity, Merge, budget check and bots, with no game API. The server compiles the same sources.
 
 ## After v0.1
 

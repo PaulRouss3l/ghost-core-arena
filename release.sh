@@ -70,6 +70,9 @@ for e in errors:
 sys.exit(1 if errors else 0)
 PY
 
+step "Rules tests"
+./test.sh
+
 step "Strict build"
 ./build.sh --strict
 

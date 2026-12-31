@@ -7,7 +7,8 @@ smoke-test list for the human tester. Design: `DESIGN.md`. Terms: `GLOSSARY.md`.
 
 Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ verified in game.
 
-**Current target: S0** — confirm the scaffold in game, then S1. The v0.1 design is complete.
+**Current target: S2** — station and Run screen. S0 still needs its in-game check; S1 is covered by
+`./test.sh`.
 
 ## S0 — Scaffold
 
@@ -17,8 +18,8 @@ Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ veri
 
 ## S1 — Rules module
 
-- ⬜ Shared Java 17 module, no game API: Rarity, Shop, Merge, budget check, with unit tests.
-- ⬜ Bot Fleet generator; a simulation of many Runs to check Merge rates and fleet sizes.
+- 🟡 Shared Java 17 rules (`rules` package), no game API: Rarity, Shop, Merge, budget check, unit tests.
+- 🟡 Bot Fleet generator; `./test.sh --sim` plays 20,000 bot Runs.
 
 ## S2 — Station and Run screen (offline)
 
