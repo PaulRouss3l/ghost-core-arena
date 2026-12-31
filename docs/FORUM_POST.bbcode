@@ -1,0 +1,133 @@
+DRAFT for the v0.1.0 release, not published. Remove this block before posting.
+It describes the settled design (docs/DESIGN.md), parts of which are not built or not tested in game yet. Before posting:
+- Online play (server, Ghost Fleets of other players, Rating, Ladder, Ghost Earnings, consent, name reports) and gca_prepareRemoval must be done: ROADMAP S5 to S7.
+- Trailer: permission from Fractal Softworks first (docs/EMAIL_FRACTAL_PERMISSION.md), then the link.
+- Replace every [TODO], check every number against the final balance, check the forum rules.
+
+Thread title: [0.98a] Ghost Core Arena v0.1.0 (beta)
+
+[center][img width=500]https://raw.githubusercontent.com/PaulRouss3l/ghost-core-arena/main/trailer/Logo-workflow/output/step3/logo.gif[/img]
+[i]Build a fleet from nothing, then fight the fleets other players left behind.[/i]
+
+[size=12pt][b][url=[TODO: trailer link]]Watch the trailer[/url][/b][/size]
+
+[TODO: screenshot of the Run screen, width=800]
+[i]Between fights, spend your Fragments in the Shop: buy, Freeze, Reroll, Merge.[/i]
+
+[url=https://trilink.wispborne.com/open.html?mod=%7B%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2FPaulRouss3l%2Fghost-core-arena%2Fmain%2Fghost_core_arena.version%22%2C%22id%22%3A%22ghost_core_arena%22%7D][img]https://trilink.wispborne.com/badges/install-badge-forthebadge.svg[/img][/url]
+
+[size=12pt][b][url=https://github.com/PaulRouss3l/ghost-core-arena/releases/download/v0.1.0/ghost-core-arena-0.1.0.zip]Download v0.1.0 (beta)[/url][/b][/size]
+[url=https://github.com/PaulRouss3l/ghost-core-arena]Source code on GitHub[/url] | [url=https://github.com/PaulRouss3l/ghost-core-arena/releases]All releases[/url]
+
+[b]Requires:[/b] Starsector 0.98a. [b]No other mods needed.[/b] Playable offline.[/center]
+
+[hr]
+
+[size=12pt][b]Save compatibility[/b][/size]
+[list]
+[li][b]Can be added to an ongoing game:[/b] yes. The Arena appears the next time you load.[/li]
+[li][b]Your campaign is safe:[/b] your real fleet is never at risk. It is set aside for each fight and given back exactly as it was. Only rewards come back with you.[/li]
+[li][b]Can be removed:[/b] yes, after a cleanup. [TODO: steps, once gca_prepareRemoval is done][/li]
+[li][b]Other mods:[/b] [TODO: list of tested mods]. Ships and factions from other mods can join the Arena. Online, you only meet players who use the same mods and versions as you, utility mods aside.[/li]
+[/list]
+
+[hr]
+
+[size=12pt][b]What is it?[/b][/size]
+An autobattler with other players' fleets, inside your Starsector campaign. Dock at the Arena, pick a faction and start with a single ship. Each Cycle, visit the Shop, then take your fleet into battle against a [b]Ghost Fleet[/b]: the fleet another player had at the same point of their own Run, now commanded by a [b]Ghost Core[/b]. Nobody needs to be online at the same time as you. And while you play, your own fleets become ghosts for everyone else.
+
+Unlike most autobattlers, you don't just watch: you fly your flagship and command your fleet, as in any Starsector battle.
+
+[b]How a Run plays[/b]
+[list]
+[li][b]Pick a faction:[/b] you get one random ship from it to begin with. A Run is free to start.[/li]
+[li][b]Visit the Shop:[/b] every Cycle gives you 10 Ghost Core Fragments, win or lose. Buy ships, Reroll the Offers, Freeze the one you can't afford yet.[/li]
+[li][b]Raise the Shop Tier:[/b] rarer ships show up more often, and your fleet can grow from 15 to 120 DP.[/li]
+[li][b]Merge:[/b] three copies of a ship become a stronger one, led by an officer whose personality you choose. Three of those make a ★3 ship with a level 5 officer.[/li]
+[li][b]Fight:[/b] empty space, both fleets fully deployed, no retreat. After 10 minutes, the side with the larger share of its fleet still alive wins.[/li]
+[li][b]Go for 10 wins:[/b] three losses end the Run. At 10 wins, take your reward home, or go on in Endless.[/li]
+[/list]
+You can leave between two Cycles and come back later: the Run waits for you.
+
+[center][TODO: screenshot of the opponent screen or of a fight, width=800]
+[i]Know who you are up against, then engage.[/i][/center]
+
+[spoiler=The Shop in numbers]
+[list]
+[li][b]Prices (Fragments):[/b] Common 2, Uncommon 3, Rare 5, Epic 7, Legendary 10.[/li]
+[li][b]Reroll:[/b] 1 Fragment, as often as you like. [b]Freeze:[/b] free.[/li]
+[li][b]Saving up:[/b] up to 5 unspent Fragments carry over to the next Cycle.[/li]
+[li][b]Bench:[/b] 5 slots for ships you keep out of the fight. They don't count against the DP Limit.[/li]
+[li][b]Ships of this Run:[/b] each Run draws 6 hulls per Rarity, and the Shop sells no others. You can see the list at any time, so you can plan your Merges.[/li]
+[li][b]Same ship, same fit:[/b] each hull has one standard variant, the same for everyone. No refit.[/li]
+[/list]
+[/spoiler]
+
+[size=12pt][b]What you take home[/b][/size]
+[list]
+[li][b]Credits:[/b] 5,000 per win, from 3 wins up.[/li]
+[li][b]A Ghost Core[/b] for your 10th win: an AI core between Beta and Alpha that can captain an automated ship. It is level 6, with six elite skills, and it is Reckless. You have been warned.[/li]
+[li][b]Ghost Earnings:[/b] 500 credits each time one of your Ghost Fleets beats another player, up to 20 wins per day. Collect them at the Arena.[/li]
+[li][b]Rating and Ladder:[/b] your Rating changes when a Run ends, and the Ladder shows where you stand.[/li]
+[/list]
+
+[hr]
+
+[size=12pt][b]Online play and your data[/b][/size]
+The mod asks for your consent on your first visit, and sends nothing before that.
+[list]
+[li][b]If you accept:[/b] the server receives the name you choose, your Run fleets and fight results, and the list of ships your mods add (it sets their Rarity). The game's licence key is never read.[/li]
+[li][b]If you refuse, or play offline:[/b] everything still works, against generated fleets (Bot Fleets). The credits and the Ghost Core are the same, but the Run doesn't count for the Ladder.[/li]
+[li][b]If the connection drops during a Run:[/b] the Run goes on, and the game tells you what is happening.[/li]
+[li][b]How long it is kept:[/b] Ghost Fleets 90 days, inactive players 6 months, IP logs 7 days. You can delete your data at any time, effective immediately. [TODO: how, in game][/li]
+[/list]
+
+[hr]
+
+[size=12pt][b]Playing Slay the Sector too?[/b][/size]
+With [url=https://fractalsoftworks.com/forum/index.php?topic=36176.0]Slay the Sector[/url] 0.5.5 or later, the Arena opens inside its Descent Relay: one station, two ways to risk a fleet that isn't yours. Without it, the Arena has its own station. Neither mod needs the other.
+
+[hr]
+
+[size=12pt][b]This is a beta[/b][/size]
+[list]
+[li][b]Balance is a first pass.[/b] Some ships may be too strong for their price. The Shop's numbers come from the server, so I can adjust them without a new version of the mod. A Run keeps the numbers it started with.[/li]
+[li][b]Few players at first:[/b] when no Ghost Fleet fits, you fight a Bot Fleet, built under the same rules as yours. The more people play, the more ghosts there are.[/li]
+[li][b]Bugs are possible.[/b] [TODO: known issues][/li]
+[/list]
+[b]Found a problem, or something felt off?[/b] Please tell me! The easiest way is the [url=https://github.com/PaulRouss3l/ghost-core-arena/issues/new/choose]Report a problem page[/url] on GitHub (you only need a free GitHub account). Describe what happened in your own words. If you can, drag and drop the file [b]starsector.log[/b] from your Starsector folder into the form: it helps a lot.
+Replies in this thread are welcome too.
+
+[hr]
+
+[spoiler=Changelog]
+[b]0.1.0 (beta)[/b]
+First public release: Runs, Shop, Merges, Ghost Fleets and Bot Fleets, Rating and Ladder, Endless, the Ghost Core and Ghost Earnings.
+
+Full history in the [url=https://github.com/PaulRouss3l/ghost-core-arena/blob/main/CHANGELOG.md]changelog[/url].
+[/spoiler]
+
+[size=12pt][b]Credits[/b][/size]
+Thanks to the people whose work and open source code taught me how Starsector mods are made, and whose mods I love playing:
+[list]
+[li][b]wispborne[/b], for the Starsector IntelliJ Template, TriOS, and everything they do for the modding community. I learned to make my first mod with their tutorials.[/li]
+[li][b]Lukas22041[/b], for Second In Command and Random Assortment of Things, a great example of what a Starsector mod can be. I never play Starsector without Lukas's mods.[/li]
+[li][b]Histidine91[/b], for Nexerelin, a reference for nearly every campaign question.[/li]
+[li][b]tracesfx[/b], for the starsector-modding skill: the build, validation and log tools, and the API notes this project relies on.[/li]
+[/list]
+And to Alex and the Fractal Softworks team for Starsector <3
+The trailer uses sounds from Starsector and 3D models based on its sprites, which belong to Fractal Softworks. [TODO: only once permission is given, with the wording they ask for]
+The logo uses the Oxanium font (SIL Open Font License).
+
+[b]Permissions:[/b] the mod is under the [url=https://github.com/PaulRouss3l/ghost-core-arena/blob/main/LICENSE]MIT license[/url]: use, change, fork or redistribute it freely, as long as the copyright notice and the license text stay with it.
+
+[spoiler=AI use disclaimer]
+Some or all assets and code in this mod were created using AI tools:
+[list]
+[li][b]Code:[/b] Claude [TODO: version] (Anthropic), through Claude Code. [TODO: confirm: It wrote most of the mod and server code, the tooling and the documentation.][/li]
+[li][b]Code review:[/b] [TODO: confirm: Claude was also used to review each milestone for bugs before release. No line of code reaches a release without a human review.][/li]
+[li][b]Logo and trailer:[/b] the 3D scenes, animation and sound mix were built in Blender and Python with scripts written by Claude. Flux 2 Klein (Black Forest Labs), an open image model run locally in ComfyUI, made concept images and enhanced some textures. The ships start from the vanilla sprites.[/li]
+[li][b]Art in the mod:[/b] [TODO: how the Ghost Core icon was made][/li]
+[/list]
+How it was made: I designed the mod (the Runs, the Shop, the rules and the balance) and directed every change. [TODO: confirm: Each milestone was then played and tested in game by me, against a checklist, before it was merged.] The full source and the design notes are public on GitHub.
+[/spoiler]

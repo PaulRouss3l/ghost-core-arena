@@ -35,10 +35,12 @@ $B --background output/step2/2b_logo/logo.blend --python-exit-code 1 --python sc
 for i in 0 1; do $B --background output/step3/3a_anim/logo_anim.blend --python-exit-code 1 --python ../Bridge-workflow/scripts/step3b_render.py -- --outdir output/step3/3b_frames --part $i/2 & done; wait
 ../Eradicator-workflow/scripts/step6b_encode.sh output/step3/3b_frames output/step3/logo_1080p.mp4 0
 $PY ../Bridge-workflow/scripts/step3c_sound_mix.py --game ~/Downloads/starsector --video output/step3/logo_1080p.mp4 --output output/step3/3c_sound/logo_1080p_sound.mp4
+scripts/step3d_gif.sh output/step3/logo_1080p.mp4 output/step3/logo.gif
 ```
 
 - The core lights up (8), the plates come in the dark (22), the helmet closes (50), title (60), last word (68), a light passes on the metal (78 to 108).
 - Sound: `scripts/sound.json`. **License**: the sounds belong to Fractal Softworks, the video with sound is not versioned.
+- 3d: looping GIF for the forum post (`docs/FORUM_POST.bbcode`), 500 px, 7.3 s, black background.
 
 ## Status
 
@@ -47,3 +49,4 @@ $PY ../Bridge-workflow/scripts/step3c_sound_mix.py --game ~/Downloads/starsector
 | Idea | Validated (A) |
 | Model, still images | Validated |
 | Animation, sound | Validated |
+| GIF | Validated |

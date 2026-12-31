@@ -7,3 +7,4 @@ __pycache__/
 !/output/step2/2c_export/*.png
 !/output/step3/3a_anim/logo_anim.blend
 !/output/step3/logo_1080p.mp4
+!/output/step3/logo.gif
