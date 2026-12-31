@@ -22,6 +22,7 @@ p.add_argument("--round", type=float, default=0.0, help="edge rounding radius, s
 p.add_argument("--smooth", type=int, default=60, help="edge smoothing passes, with --round")
 p.add_argument("--relax", type=int, default=40, help="edge quad relaxation passes, with --round")
 p.add_argument("--cliff", type=int, default=0, help="smoothing passes on steep faces, with --round")
+p.add_argument("--flank", type=float, default=0.0, help="width of a full, convex flank along the outline, sprite px; needs step2c --flank")
 p.add_argument("--name", default="eradicator_relief", help="output .blend name")
 p.add_argument("--color", default="color_8x", help="hull texture in 2a_upscale (HD: color_16x)")
 p.add_argument("--rows", type=int, default=4, help="rows of faces on the outline wall")
@@ -44,7 +45,13 @@ if a.round:
     r = a.round * (1 - f["guns"]) + min(a.round, 1.5) * f["guns"]
     k = np.sqrt(np.clip(1 - (1 - np.clip(dist / r, 0, 1)) ** 2, 0.002, 1))
     mid, half = (height + bottom) / 2, (height - bottom) / 2
-    height, bottom = mid + half * k, mid - half * k
+    half = half * k
+    if a.flank:
+        # no thin lip: the section is at least a quarter of an ellipse as high as the hull behind it
+        t = np.clip(dist / a.flank, 0, 1)
+        full = np.maximum(f["flank"] - a.plane, 1) * .80 * np.sqrt(np.clip(1 - (1 - t) ** 2, .002, 1))
+        half = np.where(t < 1, np.maximum(half, full * (1 - f["guns"])), half)
+    height, bottom = mid + half, mid - half
 cells = mask[a.step // 2::a.step, a.step // 2::a.step]
 ch, cw = cells.shape
 vid = -np.ones((ch + 1, cw + 1), int)

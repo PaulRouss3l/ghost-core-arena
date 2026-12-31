@@ -18,6 +18,7 @@ p = argparse.ArgumentParser()
 p.add_argument("--indir", default="output/step8/8c_parts")
 p.add_argument("--output", default="output/step8/8d_mesh/weapons.blend")
 p.add_argument("--step", type=int, default=4, help="image pixels per grid cell")
+p.add_argument("--clean", action="store_true", help="glossy finish without dirt (high-tech ships). Default: worn paint")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 PX, N = 1 / 160, 1024
 
@@ -120,7 +121,7 @@ def material(base):
     L.new(tc.outputs["Object"], noise.inputs["Vector"])
     noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 90, 6
     L.new(noise.outputs[0], dirt.inputs["Value"])
-    for k, v in (("From Min", .35), ("From Max", .65), ("To Min", .55), ("To Max", 1.05)):
+    for k, v in (("From Min", .35), ("From Max", .65), ("To Min", .92 if a.clean else .55), ("To Max", 1.0 if a.clean else 1.05)):
         dirt.inputs[k].default_value = v
     worn, mix = nt.nodes.new("ShaderNodeVectorMath"), nt.nodes.new("ShaderNodeMix")
     worn.operation, mix.data_type = "SCALE", "RGBA"
@@ -136,6 +137,9 @@ def material(base):
     L.new(bw.outputs["Val"], bump.inputs["Height"])
     bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .3, .25 * PX
     L.new(bump.outputs["Normal"], b.inputs["Normal"])
+    if a.clean:
+        bump.inputs["Strength"].default_value = .1
+        b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = .7, .08
     return m
 
 

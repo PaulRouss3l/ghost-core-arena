@@ -22,10 +22,10 @@ PROMPT = ("Restore this low resolution pixel art into an ultra sharp high resolu
 def compose(spec, ref):
     """Layers centred on the pivot, on a 48 px canvas. Returns float RGBA."""
     out = np.zeros((48, 48, 4))
-    for name, fwd in spec["layers"]:
+    for name, fwd, *right in spec["layers"]:
         s = np.asarray(Image.open(f"{ref}/{name}.png").convert("RGBA")).astype(float)
         h, w = s.shape[:2]
-        y, x = 24 - h // 2 - fwd, 24 - w // 2
+        y, x = 24 - h // 2 - fwd, 24 - w // 2 + (right[0] if right else 0)
         a = s[..., 3:] / 255
         d = out[y:y + h, x:x + w]
         d[..., :3] = s[..., :3] * a + d[..., :3] * (1 - a)

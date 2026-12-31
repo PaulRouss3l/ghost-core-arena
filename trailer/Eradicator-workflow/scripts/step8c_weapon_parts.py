@@ -67,7 +67,7 @@ def turned(h, mask, unit, q):
     return axis + z, axis - z
 
 
-def pbr(rgb):
+def pbr(rgb, amount=1):
     """occlusion-free ORM guess: grey = bare steel, orange = copper / gold, the rest = paint."""
     f = cv2.GaussianBlur(rgb, (0, 0), 2).astype(np.float32) / 255
     hsv = cv2.cvtColor(f, cv2.COLOR_RGB2HSV)
@@ -76,7 +76,7 @@ def pbr(rgb):
     steel = (1 - s(sat, .10, .20)) * s(val, .12, .3) * (1 - s(val, .80, .9))
     copper = s(sat, .30, .42) * ((hue > 8) & (hue < 38)) * s(val, .2, .35)
     metal = np.maximum(steel, 0.8 * copper)
-    metal *= 0.6      # space is black: pure metal would only reflect darkness
+    metal *= 0.6 * amount      # space is black: pure metal would only reflect darkness
     rough = 0.52 - 0.12 * metal + 0.3 * (1 - s(val, .08, .3))
     return np.dstack([np.ones_like(metal), rough, metal])
 
@@ -128,12 +128,18 @@ def main():
             cb = np.where(hole[..., None], np.array(q["fill"]) if "fill" in q else cv2.resize(small, (N, N)), color).astype(np.uint8)
         else:
             cb = color
+        if "axis" in q:         # seen from below too: nothing hangs under this height
+            hb = np.maximum(hb, q["axis"])
         deep = q.get("deep", -4.0)
         k = np.clip((r - q["socket"]) / 0.8, 0, 1)
         bot = np.minimum(deep * (1 - k) + np.maximum(underside(hb, body, unit), 0.2) * k, hb - 0.6)
+        if "axis" in q:         # the underside is the soft mirror of the top
+            k = body.astype(np.float32)
+            soft = cv2.GaussianBlur(hb.astype(np.float32) * k, (0, 0), 8) / np.maximum(cv2.GaussianBlur(k, (0, 0), 8), 1e-3)
+            bot = np.minimum(2 * q["axis"] - soft, hb - 0.8)
         pieces.insert(0, ("body", hb, bot, body, cb))
         for pn, top, bot, m, col in pieces:
-            col = col * np.array(q.get("tint", (1, 1, 1)) if pn == "body" else (1, 1, 1))
+            col = np.clip(col * np.array(q.get("tint", (1, 1, 1)) if pn == "body" else (1, 1, 1)), 0, 255)
             f = f"{a.outdir}/{name}__{pn}"
             np.savez_compressed(f + ".npz", top=top.astype(np.float32), bottom=bot.astype(np.float32), mask=m, unit=unit)
             Image.fromarray(col.astype(np.uint8)).save(f + "_color.png")
@@ -142,7 +148,7 @@ def main():
             Image.fromarray(wide).resize((256, 256)).save(f + "_side.png")
             if pn == "body" and "side" in q:
                 Image.new("RGB", (256, 256), tuple(q["side"])).save(f + "_side.png")
-            Image.fromarray((pbr(col.astype(np.uint8)) * 255).astype(np.uint8)).save(f + "_orm.png")
+            Image.fromarray((pbr(col.astype(np.uint8), q.get("metal", 1)) * 255).astype(np.uint8)).save(f + "_orm.png")
             print(f"QA {name}/{pn}: top {top[m].min():.1f}..{top[m].max():.1f}  bottom {bot[m].min():.1f}..{bot[m].max():.1f}")
             sheet.append(cv2.resize(np.where(m[..., None], col, (255, 0, 255)).astype(np.uint8), (330, 330)))
     while len(sheet) % 6:

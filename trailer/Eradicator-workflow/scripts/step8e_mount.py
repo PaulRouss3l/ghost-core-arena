@@ -21,12 +21,13 @@ p.add_argument("--spec", default="scripts/weapons.json")
 p.add_argument("--ship", default="reference/eradicator.ship")
 p.add_argument("--weapons", default="output/step8/8d_mesh/weapons.blend")
 p.add_argument("--output", default="output/step8/8e_scene/eradicator_armed.blend")
+p.add_argument("--hull", default="eradicator", help="name of the hull object")
 p.add_argument("--hardpoint", type=float, default=8.5, help="height of the torpedo racks, sprite px (tube crest = 9.5)")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 PX = 1 / 160
 ship = json.load(open(a.ship))
 spec = json.load(open(a.spec))
-hull = bpy.data.objects["eradicator"]
+hull = bpy.data.objects[a.hull]
 with bpy.data.libraries.load(os.path.abspath(a.weapons)) as (src, dst):
     dst.collections = [c for c in src.collections if c.startswith("weapon_")]
 kinds = {c.name[len("weapon_"):]: list(c.objects) for c in dst.collections}
@@ -55,7 +56,7 @@ for s in ship["weaponSlots"]:
         n = bpy.data.objects.new(f"{s['id']} {o.name}", o.data)      # the mesh is shared
         n.parent = e
         col.objects.link(n)
-    print(f"QA {s['id']} {kind:12s} {s['mount']:9s} x={x / PX + 80:.1f} y={110 - y / PX:.1f} z={z / PX:.1f} px angle={angle}")
+    print(f"QA {s['id']} {kind:12s} {s['mount']:9s} x={x / PX + ship['width'] / 2:.1f} y={ship['height'] / 2 - y / PX:.1f} z={z / PX:.1f} px angle={angle}")
 for c in dst.collections:
     for o in list(c.objects):
         bpy.data.objects.remove(o)

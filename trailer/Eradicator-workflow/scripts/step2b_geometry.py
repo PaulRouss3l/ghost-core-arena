@@ -20,7 +20,7 @@ def main():
     p.add_argument("--indir", default="output/step2/2a_upscale")
     p.add_argument("--outdir", default="output/step2/2b_geometry")
     p.add_argument("--fov", type=float, default=12.0)
-    p.add_argument("--tiles", type=int, default=0, help="N x N+1 zoomed crops for fine normals (0 = off)")
+    p.add_argument("--tiles", type=int, default=0, help="N columns of zoomed crops for fine normals (0 = off)")
     a = p.parse_args()
     sys.argv = sys.argv[:1]
     sys.path.insert(0, os.path.abspath(a.comfy))
@@ -48,7 +48,8 @@ def main():
         tw, th = W // 2, W // 2
         acc, ws = np.zeros((H, W, 3), np.float32), np.zeros((H, W, 1), np.float32)
         win = np.outer(np.hanning(th + 2)[1:-1], np.hanning(tw + 2)[1:-1]).astype(np.float32)[..., None] + 1e-3
-        for y in np.linspace(0, H - th, a.tiles + 1).astype(int):
+        rows = max(a.tiles + 1, int(np.ceil((H - th) / (.6 * th))) + 1)       # long ships need more rows
+        for y in np.linspace(0, H - th, rows).astype(int):
             for xx in np.linspace(0, W - tw, a.tiles).astype(int):
                 c = torch.from_numpy(comp[y:y + th, xx:xx + tw]).permute(2, 0, 1)[None].to(m.load_device, m.dtype)
                 c = torch.nn.functional.interpolate(c, scale_factor=2, mode="bicubic").clamp(0, 1)

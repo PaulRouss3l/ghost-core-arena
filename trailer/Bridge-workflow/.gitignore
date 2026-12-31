@@ -1,0 +1,6 @@
+__pycache__/
+*.blend1
+# only validated files are versioned, add them here with !
+/output/**
+!/output/**/
+!/output/step2/2b_bridge/bridge.blend

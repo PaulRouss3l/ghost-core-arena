@@ -144,6 +144,9 @@ def main():
     p.add_argument("--fine", type=float, default=0.6, help="HD variant: gain of the fine relief")
     p.add_argument("--fine-sigma", type=float, default=2.0)
     p.add_argument("--fov", type=float, default=12.0, help="must match step2b")
+    p.add_argument("--flank", type=float, default=0.0, help="save the height found this far from the outline, for step2d --flank (sprite px)")
+    p.add_argument("--shell", type=float, default=0.0, help="clean ship: share of the fine relief removed on the bright smooth armour")
+    p.add_argument("--seams", type=float, default=0.0, help="clean ship: depth of the panel lines engraved in that armour, sprite px")
     a = p.parse_args()
     out = f"{a.root}/2c_heightmap"
     os.makedirs(out, exist_ok=True)
@@ -196,11 +199,29 @@ def main():
         for q in json.load(open(a.parts))["ring"]:
             t = np.hypot(X - q["c"][0], Y - q["c"][1]) / q["r"]
             fine_geo = fine_geo * (1 - smoothstep((t - 0.72) / 0.08) * smoothstep((1.25 - t) / 0.12))
+    if a.shell or a.seams:
+        # smooth armour = bright areas once the thin dark lines are closed
+        lum = cv2.cvtColor(cv2.imread(f"{a.root}/2a_upscale/color_8x.png"), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+        closed = cv2.morphologyEx(lum, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+        shell = cv2.morphologyEx(smoothstep((closed - 0.50) / 0.10), cv2.MORPH_OPEN, np.ones((17, 17)))
+        shell = cv2.GaussianBlur(shell, (0, 0), 3) * mask
+        line = smoothstep((cv2.GaussianBlur(closed, (0, 0), 2) - cv2.GaussianBlur(lum, (0, 0), 0.8) - 0.10) / 0.18)
+        line = cv2.GaussianBlur(line, (0, 0), 0.8) * smoothstep((shell - 0.5) / 0.4)
+        fine_geo = fine_geo * (1 - a.shell * shell) - a.seams * line
+        detail = detail * (1 - a.shell * shell) - np.minimum(line, 1) * 0.8
+        Image.fromarray((np.dstack([shell, line, mask]).clip(0, 1) * 255).astype(np.uint8)).save(f"{out}/shell.png")
+        print("shell share", round(float(shell[mask].mean()), 2), "seam share", round(float(line[mask].mean()), 3))
     h = h + fine_geo
     h = np.maximum(h, 1.0) * mask
     Image.fromarray(((detail * mask / 4 + 0.5) * 65535).astype(np.uint16)).save(f"{out}/detail_16bit.png")
     bottom, guns = underside(json.load(open(a.parts)), h, base, X, Y, a.belly)
-    np.savez_compressed(f"{out}/height.npz", height=h.astype(np.float32),
+    extra = {}
+    if a.flank:
+        # height of the hull just inside the flank, carried outwards to the outline
+        lowered = masked_blur(h, d >= a.flank, 1.5 * S)
+        i = ndimage.distance_transform_edt(d < a.flank, return_distances=False, return_indices=True)
+        extra["flank"] = masked_blur(lowered[tuple(i)], mask, 1.5 * S).astype(np.float32)
+    np.savez_compressed(f"{out}/height.npz", **extra, height=h.astype(np.float32),
                         bottom=bottom.astype(np.float32),
                         guns=guns.astype(np.float32), dist=soft.astype(np.float32), mask=mask)
     Image.fromarray((h / h.max() * 65535).astype(np.uint16)).save(f"{out}/height_16bit.png")

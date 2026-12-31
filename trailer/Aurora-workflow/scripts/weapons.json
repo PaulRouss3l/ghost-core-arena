@@ -1,0 +1,20 @@
+{
+  "_doc": "Loadout chosen with the user. Same format as ../Eradicator-workflow/scripts/weapons.json. layers: [sprite, offset forward px, offset right px]. Fixed mounts use the hardpoint sprites of the game, whose pivot is a quarter of the length from the back. irpulse is not here: modelled by step4f_hard_parts.py.",
+  "weapons": {
+    "phasebeam": {"base": "d0.9_s3", "pick": "clean_d1_s1", "layers": [["phase_beam_hardpoint", 0]],
+      "look": "sleek high-tech sci-fi beam lance, violet-blue and white polished armor shell, one long slim barrel pointing to the top of the image ending in a small two-pronged white emitter fork, small glowing pale yellow lenses along the barrel, short crossbar near the front, two rounded blue shoulder fairings at the back, pointed tail"},
+    "ionpulser": {"base": "d0.9_s3", "pick": "clean_d1_s1", "layers": [["ionpulser_t00", 0]],
+      "look": "high-tech sci-fi ion gun turret, mint-green smooth ceramic armor body with a round black hole in the center, two long parallel dark teal rails pointing to the top of the image with one thin white glowing rod between them, two green curved side fins, small red indicator lights, white mechanical joints on both sides"},
+    "sabotpod": {"base": "d0.9_s3", "pick": "clean_d1_s1", "layers": [["launcher_m3_2x_turret_base", 0], ["missile_sabot", 5, -8], ["missile_sabot", 5, 8]],
+      "look": "sci-fi twin missile launcher turret, two separate open launch cradles side by side joined by a round ivory central hub, pale sage-green armor with small red stripes, each cradle holds one missile lying flat and pointing to the top of the image, dark missile body with two cream-gold bands and a sharp silver needle nose"},
+    "sabot": {"base": "d0.9_s1", "pick": "clean_d1_s2", "layers": [["missile_rack_m_3x_hardpoint_base", 0], ["missile_sabot", 5, -6], ["missile_sabot", 5, 0], ["missile_sabot", 5, 6]],
+      "look": "sci-fi missile rack with three identical missiles lying flat side by side and pointing to the top of the image, each missile has a dark body with two cream-gold bands and a long sharp silver needle nose, dark gunmetal frame with four short legs at the bottom, pale blue-grey steel clamps behind the missiles"},
+    "pdburst": {"base": "d0.9_s1", "pick": "clean_d0.8_s2", "layers": [["burstpd_turret_base", 0]],
+      "look": "small high-tech sci-fi point defense laser turret, smooth glossy white and light grey ceramic armor shell, wide flat front opening at the top of the image with a dark lens slot, two small oval pods on each side, two short legs at the bottom"}
+  },
+  "slots": {
+    "WS 009": ["phasebeam", 0, [1.5, 20.5, 1.0]], "WS 007": ["ionpulser", 0], "WS 008": ["ionpulser", 0], "WS 006": ["sabotpod", 180],
+    "WS 010": ["sabot", 0, [0, 10, 0]], "WS 011": ["sabot", 0, [0, 10, 0]], "WS 012": ["sabot", 0, [-1.5, 10, 0]], "WS 013": ["sabot", 0, [0, 10, 0]],
+    "WS 003": ["irpulse", 0], "WS 004": ["irpulse", 0], "WS 005": ["irpulse", 0], "WS 001": ["pdburst", 180], "WS 002": ["pdburst", 90]
+  }
+}

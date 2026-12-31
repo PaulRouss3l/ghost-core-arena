@@ -88,8 +88,12 @@ def finish(a, img, comp, al):
     """Second pass by tiles at 16x, colour correction, then bleed over the background."""
     H, W = al.shape[:2]
     big = img.resize((2 * W, 2 * H), Image.LANCZOS)
-    tw, th = 1408, 1888                                  # 2 x 2 overlapping tiles
-    boxes = [(x, y) for y in (0, 2 * H - th) for x in (0, 2 * W - tw)]
+    tw, th = min(1408, 2 * W), min(1888, 2 * H)          # overlapping tiles: 2 x 2 for the Eradicator
+    def cuts(full, tile):
+        n = int(np.ceil((full - 128) / (tile - 128)))
+        return [round(i * (full - tile) / max(n - 1, 1)) for i in range(n)]
+    xs, ys = cuts(2 * W, tw), cuts(2 * H, th)
+    boxes = [(x, y) for y in ys for x in xs]
     ids = []
     for i, (x, y) in enumerate(boxes):
         name = f"eradicator_tile{i}.png"
@@ -103,13 +107,17 @@ def finish(a, img, comp, al):
         r = ref[y:y + th, x:x + tw]
         t += cv2.GaussianBlur(r, (0, 0), 40) - cv2.GaussianBlur(t, (0, 0), 40)   # no tone step between tiles
         # weight ramps to 0 only on the sides that overlap another tile
-        wx, wy = np.ones(tw, np.float32), np.ones(th, np.float32)
-        ox, oy = 2 * tw - 2 * W, 2 * th - 2 * H
-        rx, ry = np.linspace(0.001, 1, ox), np.linspace(0.001, 1, oy)
-        if x: wx[:ox] = rx
-        else: wx[-ox:] = rx[::-1]
-        if y: wy[:oy] = ry
-        else: wy[-oy:] = ry[::-1]
+        def ramp(at, size, others):
+            w = np.ones(size, np.float32)
+            for o in others:
+                if at - size < o < at:
+                    n = o + size - at
+                    w[:n] = np.minimum(w[:n], np.linspace(0.001, 1, n))
+                elif at < o < at + size:
+                    n = at + size - o
+                    w[-n:] = np.minimum(w[-n:], np.linspace(1, 0.001, n))
+            return w
+        wx, wy = ramp(x, tw, xs), ramp(y, th, ys)
         k = (wy[:, None] * wx)[..., None]
         acc[y:y + th, x:x + tw] += t * k
         ws[y:y + th, x:x + tw] += k
