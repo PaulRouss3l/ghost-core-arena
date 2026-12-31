@@ -1,0 +1,5 @@
+__pycache__/
+# sound made from the game files: license of Fractal Softworks, public repository. Only the validated video without sound is versioned, add it with !
+/output/**
+!/output/**/
+!/output/step1/trailer_1080p.mp4
