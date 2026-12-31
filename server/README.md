@@ -39,26 +39,28 @@ Error codes the game must act on: `update_required` (426), `unknown_player` (401
 
 ## Admin
 
-On the server, as the `arena` user and with the service's `GCA_DATA`. It can run next to the server:
-`arena-server help` lists the commands (find, reports, flags, rename, delete, drop-ruleset, ...).
+On the server: `docker exec ghost-core-arena-arena-1 /app/bin/arena-server help` lists the commands (find, reports,
+flags, rename, delete, drop-ruleset, ...). They work while the server runs.
 
 ## Deploy
 
-Not done yet; the files in `deploy/` have not been tried on a real machine.
+`server/deploy.sh` runs the tests, builds here, sends the result and restarts the Arena only. Then it checks
+`https://arena.paulroussel.fr/health` with TLS 1.2, which the game needs. `GCA_SSH_KEY` picks the ssh key.
 
-1. `./gradle.sh installDist`, then copy `build/install/arena-server` to `/opt/arena/server`, and a Java 25 to
-   `/opt/arena/jdk`.
-2. Create the `arena` system user, install `deploy/arena-server.service`, start it.
-3. Add `deploy/Caddyfile` to Caddy with the real domain, which must point to the machine.
-4. Check `https://<domain>/health`, also with `curl --tls-max 1.2`: the game needs TLS 1.2.
+The machine is Parresia's (`parresia.info`), with 2 GB of RAM: never build there.
 
-The server listens on `127.0.0.1` only and trusts Caddy's `X-Forwarded-For`. Never expose its port directly.
+- `/srv/ghost-core-arena`: `compose.yaml`, the build in `app/`, the database and backups in `data/`.
+- HTTPS comes from Parresia's Caddy, which reads `/srv/caddy-sites/*.caddy` and reaches the Arena through the Docker
+  network `edge`. Parresia's compose file creates that network. If Parresia is taken down, the Arena goes with it.
+- The DNS zone `paulroussel.fr` is at Scaleway: `arena` is an `A` record to that machine. Do not add an `AAAA`: Docker
+  hides IPv6 addresses there, so all those players would share one call limit.
+- The container publishes no port and trusts Caddy's `X-Forwarded-For`. Never expose it directly.
+- Logs: `docker logs ghost-core-arena-arena-1`. They hold no player address.
 
 ## Backups
 
-The server writes `backups/arena-<date>.db` in its data folder once per day and keeps 14. A second machine must
-fetch them, for example with a daily `rsync -a <vps>:/var/lib/arena/backups/ <folder>/`. To restore: stop the
-service, remove `arena.db-wal` and `arena.db-shm`, put the backup in place of `arena.db`, start it.
+The server writes `data/backups/arena-<date>.db` once per day and keeps 14. They stay on the machine: losing it
+loses the Ladder, which is accepted for a game. To restore: `docker compose stop`, remove `arena.db-wal` and
+`arena.db-shm`, put the backup in place of `arena.db`, `docker compose start`.
 
-A deleted player stays in the backups until they are 14 days old; the privacy note must say so. Copies on the
-second machine must follow the same limit.
+A deleted player stays in the backups until they are 14 days old; the privacy note must say so.

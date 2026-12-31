@@ -1,0 +1,17 @@
+# Read by the Caddy of Parresia, on the same machine. It gets the certificate by itself, and allows the TLS 1.2
+# that the game needs.
+arena.paulroussel.fr {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy arena:8080
+	# The privacy note promises that addresses are not kept. Without these two blocks, Caddy logs those of failed
+	# requests, for example while the Arena restarts.
+	log {
+		output discard
+	}
+	handle_errors {
+		header Content-Type application/json
+		respond `{"error":"server_down","message":"The Arena server is down"}` {err.status_code}
+	}
+}

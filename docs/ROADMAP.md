@@ -7,7 +7,7 @@ smoke-test list for the human tester. Design: `DESIGN.md`. Terms: `GLOSSARY.md`.
 
 Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ verified in game.
 
-**Current target: S5 deployment, then S6.** S3 and S4 wait for their in-game test (`SMOKE_TEST.md`). S1 is covered by
+**Current target: S6.** S3 and S4 wait for their in-game test (`SMOKE_TEST.md`). S1 is covered by
 `./test.sh`.
 
 ## S0 — Scaffold
@@ -44,7 +44,7 @@ Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ veri
 - 🟡 `server/`: players, rulesets, Runs, matchmaking, checks, Rating, Ladder, limits, retention.
   Covered by `server/gradle.sh test`.
 - 🟡 Daily backup and admin command.
-- ⬜ Deployment to the VPS, and copying the backups to another machine.
+- 🟡 Deployment to the VPS (`server/deploy.sh`): running there, public once `arena.paulroussel.fr` has its DNS record.
 
 ## S6 — Online play
 

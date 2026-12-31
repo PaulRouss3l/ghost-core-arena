@@ -140,7 +140,7 @@ opponent, unrated fight, result waiting, connection back.
 ## Server ([#9](https://github.com/PaulRouss3l/ghost-core-arena/issues/9), ADR 0001 and 0002)
 
 - Kotlin + Ktor on Java 25, SQLite, Caddy, in `server/`. Rules in a shared Java 17 module. Must fit in 1 GB
-  of RAM. Nightly backup, 14 days kept, copied off the VPS.
+  of RAM. Daily backup on the VPS, 14 kept; no copy elsewhere.
 - **Consent** on the first visit; refusing means bot-only, unrated Runs with no upload.
 - **Identity**: random token in the game's common folder, hashed on the server. Name prefilled with the
   character's, 3 to 20 characters. The licence key is never read.
