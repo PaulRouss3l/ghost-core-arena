@@ -7,7 +7,7 @@ smoke-test list for the human tester. Design: `DESIGN.md`. Terms: `GLOSSARY.md`.
 
 Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ verified in game.
 
-**Current target: S2 in-game test** (`SMOKE_TEST.md`, which also covers S0 and the shared station of S7), then S3. S1 is covered by
+**Current target: S5.** S3 and S4 wait for their in-game test (`SMOKE_TEST.md`). S1 is covered by
 `./test.sh`.
 
 ## S0 — Scaffold
@@ -30,14 +30,14 @@ Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ veri
 
 ## S3 — Fight (offline Runs playable end to end)
 
-- ⬜ Fleet swap and skill reset for the fight, restored after it and after a crash.
-- ⬜ Battle setup: full deployment, no retreat, 10-minute limit, opponent screen.
-- ⬜ Wins, losses, Run end, Endless, abandon.
+- 🟡 Fleet swap and skill reset for the fight, restored after it and after a crash.
+- 🟡 Battle setup: full deployment, no retreat, 10-minute limit, opponent screen.
+- 🟡 Wins, losses, Run end, Endless, abandon.
 
 ## S4 — Rewards
 
-- ⬜ Credits at Run end.
-- ⬜ Ghost Core item and its automated-ship captain.
+- 🟡 Credits at Run end.
+- 🟡 Ghost Core item and its automated-ship captain.
 
 ## S5 — Server
 
@@ -55,7 +55,7 @@ Done early, before S3, except the parts marked ⬜.
 
 - 🟡 Common menu in the Descent Relay, station move on load, Arena closed during a Slay the Sector Run.
 - 🟡 Slay the Sector side (slay_the_sector#32), in its 0.5.5.
-- ⬜ Slay the Sector closed during an Arena fight (needs S3).
+- 🟡 Slay the Sector closed during an Arena fight: always true, the fight never leaves the Arena's dialog.
 - ⬜ `gca_prepareRemoval`.
 
 ## S8 — v0.1 release

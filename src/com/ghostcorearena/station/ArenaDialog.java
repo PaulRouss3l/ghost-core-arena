@@ -13,23 +13,27 @@ import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.util.Misc;
+import com.ghostcorearena.combat.ArenaFight;
+import com.ghostcorearena.reward.Rewards;
 import com.ghostcorearena.run.ArenaRun;
 import com.ghostcorearena.run.GameHulls;
 import com.ghostcorearena.run.RunManager;
 import com.ghostcorearena.ui.GameNames;
 import com.ghostcorearena.ui.RunScreen;
+import com.ghostcorearena.util.GCALog;
 
 /** The station's dialog: start a Run, resume it, abandon it. */
 public final class ArenaDialog implements InteractionDialogPlugin {
     private static final int FACTIONS_PER_PAGE = 7;
 
-    private enum Opt { BEGIN, NEXT_PAGE, BACK, SHOP, ABANDON, ABANDON_CONFIRM, LEAVE }
+    private enum Opt { BEGIN, NEXT_PAGE, BACK, SHOP, ENGAGE, ENDLESS, FINISH, ABANDON, ABANDON_CONFIRM, LEAVE }
 
     private InteractionDialogAPI dialog;
     private TextPanelAPI text;
     private OptionPanelAPI options;
     private List<FactionAPI> factions;
     private int page;
+    private ArenaFight fight;
 
     @Override
     public void init(InteractionDialogAPI dialog) {
@@ -42,6 +46,7 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         if (run != null && !RunManager.repair(run)) {
             text.addPara("The ships of your Run no longer exist in this Sector. The Run is closed.",
                     Misc.getNegativeHighlightColor());
+            Rewards.payRun(run, text);
         }
         showMain();
     }
@@ -50,8 +55,16 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         options.clearOptions();
         ArenaRun run = RunManager.get();
         if (run == null) {
-            text.addPara("Your fleet stays docked and untouched during a Run.");
+            text.addPara("Your fleet stays docked and untouched during a Run. With three wins or more, every win pays credits. "
+                    + "The tenth also earns a Ghost Core.");
             options.addOption("Begin a Run", Opt.BEGIN);
+        } else if (RunManager.isWon(run)) {
+            text.addPara("Ten victories: the Run is won. You can end it here, or go on in Endless until your third loss.",
+                    Misc.getPositiveHighlightColor());
+            options.addOption("End the Run", Opt.FINISH);
+            options.addOption("Go on in Endless", Opt.ENDLESS);
+        } else if (run.opponent != null) {
+            showOpponent(run);
         } else {
             text.addPara("Run Cycle %s. Wins: %s. Losses: %s.", Misc.getHighlightColor(), "" + run.shop.cycle,
                     "" + run.wins, "" + run.losses);
@@ -60,6 +73,56 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         }
         options.addOption("Leave", Opt.LEAVE);
         options.setShortcut(Opt.LEAVE, Keyboard.KEY_ESCAPE, false, false, false, true);
+    }
+
+    private void closeRun(String message) {
+        ArenaRun run = RunManager.get();
+        RunManager.end();
+        text.addPara(message);
+        Rewards.payRun(run, text);
+    }
+
+    /** The fleet is locked: the player sees the opponent but cannot adapt to it. */
+    private void showOpponent(ArenaRun run) {
+        fight = new ArenaFight(run);
+        dialog.getVisualPanel().showFleetInfo(run.opponent.name, fight.enemyFleet(), null, null);
+        text.addPara("Your opponent for Run Cycle %s: %s, %s ships flown by the Arena itself. Your fleet is locked.",
+                Misc.getHighlightColor(), "" + run.shop.cycle, run.opponent.name, "" + run.opponent.ships.size());
+        text.addPara("Everything deploys and nobody retreats. After 10 minutes, the side with the larger share of its "
+                + "fleet left wins. Your own skills do not count, but the officer of your flagship lends you theirs.",
+                Misc.getGrayColor());
+        options.addOption("Engage", Opt.ENGAGE);
+        options.addOption("Abandon the Run", Opt.ABANDON);
+    }
+
+    private void engage() {
+        options.clearOptions();
+        dialog.getVisualPanel().fadeVisualOut();
+        try {
+            fight.engage(dialog);
+        } catch (RuntimeException e) {
+            GCALog.error("The fight could not start", e);
+            fight.cancel();
+            text.addPara("The fight could not start. Your fleet is back, and the Run did not change.",
+                    Misc.getNegativeHighlightColor());
+            showMain();
+        }
+    }
+
+    @Override
+    public void backFromEngagement(EngagementResultAPI result) {
+        if (fight == null) return;
+        boolean won = fight.finish(result);
+        text.addPara((won ? "Victory" : "Defeat") + ": " + fight.summary() + ".",
+                won ? Misc.getPositiveHighlightColor() : Misc.getNegativeHighlightColor());
+        fight = null;
+        ArenaRun run = RunManager.get();
+        if (won && run.wins + 1 == RunManager.WINS) Rewards.giveGhostCore(text);
+        if (!RunManager.fightOver(run, won)) {
+            text.addPara("Third loss: the Run is over, with %s wins.", Misc.getHighlightColor(), "" + run.wins);
+            Rewards.payRun(run, text);
+        }
+        showMain();
     }
 
     private void showFactions() {
@@ -113,6 +176,17 @@ public final class ArenaDialog implements InteractionDialogPlugin {
             case SHOP:
                 openShop();
                 break;
+            case ENGAGE:
+                engage();
+                break;
+            case ENDLESS:
+                RunManager.get().endless = true;
+                showMain();
+                break;
+            case FINISH:
+                closeRun("The consoles salute you. The Run is over.");
+                showMain();
+                break;
             case ABANDON:
                 text.addPara("Abandon this Run? Its ships are lost.");
                 options.clearOptions();
@@ -121,8 +195,7 @@ public final class ArenaDialog implements InteractionDialogPlugin {
                 options.setShortcut(Opt.BACK, Keyboard.KEY_ESCAPE, false, false, false, true);
                 break;
             case ABANDON_CONFIRM:
-                RunManager.end();
-                text.addPara("The consoles go dark. The Run is over.");
+                closeRun("The consoles go dark. The Run is over.");
                 showMain();
                 break;
             case BACK:
@@ -136,7 +209,6 @@ public final class ArenaDialog implements InteractionDialogPlugin {
 
     @Override public void optionMousedOver(String optionText, Object optionData) {}
     @Override public void advance(float amount) {}
-    @Override public void backFromEngagement(EngagementResultAPI battleResult) {}
     @Override public Object getContext() { return null; }
     @Override public Map<String, MemoryAPI> getMemoryMap() { return null; }
 }

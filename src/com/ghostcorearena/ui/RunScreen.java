@@ -137,6 +137,11 @@ public final class RunScreen implements CustomVisualDialogDelegate {
             case "cycle":
                 if (shop.pendingMerge() == null) shop.nextCycle();
                 break;
+            case "fight":
+                if (shop.pendingMerge() != null) break;
+                RunManager.lockFleet(run);
+                close();
+                break;
             case "pool": showPool = !showPool; break;
             case "officer": chooseOfficer(argument); break;
             case "buy": buy(Integer.parseInt(argument)); break;
@@ -223,7 +228,8 @@ public final class RunScreen implements CustomVisualDialogDelegate {
         Color h = Misc.getHighlightColor();
         TooltipMakerAPI ui = content.createUIElement(WIDTH - 20f, TOP - 6f, false);
         ui.addTitle("Ghost Core Arena");
-        ui.addPara("Run Cycle %s     Wins %s / 10     Losses %s / 3     Fragments %s", 6f, h, "" + run.shop.cycle,
+        ui.addPara("Run Cycle %s     Wins %s / " + RunManager.WINS + "     Losses %s / "
+                + RunManager.LOSSES + "     Fragments %s", 6f, h, "" + run.shop.cycle,
                 "" + run.wins, "" + run.losses, "" + run.shop.fragments);
         content.addUIElement(ui).inTL(LEFT, 6f);
     }
@@ -390,10 +396,8 @@ public final class RunScreen implements CustomVisualDialogDelegate {
 
         TooltipMakerAPI ui = content.createUIElement(COLUMN, FOOTER, false);
         ButtonAPI leave = ui.addButton("Pause the Run", "close", 140f, 26f, 2f);
-        ButtonAPI fight = ui.addButton("Fight", "fight:0", 140f, 26f, 0f);
-        fight.setEnabled(false);
-        fight.setShowTooltipWhileInactive(true);
-        tooltip(ui, "Fights are not in this version yet.");
+        ButtonAPI fight = button(ui, "Fight", "fight", 140f, 0f,
+                shop.pendingMerge() == null ? null : Refusal.MERGE_PENDING);
         fight.getPosition().rightOfTop(leave, 8f);
         if (Global.getSettings().isDevMode()) {
             ButtonAPI next = button(ui, "Next Cycle (dev)", "cycle", 150f, 0f,

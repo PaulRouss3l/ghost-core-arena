@@ -7,7 +7,9 @@ import java.util.Random;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.ghostcorearena.rules.BotPlayer;
 import com.ghostcorearena.rules.PoolShip;
+import com.ghostcorearena.rules.RunShip;
 import com.ghostcorearena.rules.ShipPool;
 import com.ghostcorearena.rules.Shop;
 import com.ghostcorearena.rules.ShopRules;
@@ -16,6 +18,8 @@ import com.ghostcorearena.util.GCALog;
 
 /** Starts, finds and ends the Run of the current save. */
 public final class RunManager {
+    public static final int WINS = 10;
+    public static final int LOSSES = 3;
     private RunManager() {}
 
     private static MemoryAPI memory() {
@@ -70,6 +74,42 @@ public final class RunManager {
         return run;
     }
 
+    /** Locks the fleet and picks this Cycle's opponent. Does nothing if there is one already. */
+    public static void lockFleet(ArenaRun run) {
+        if (run.opponent != null) return;
+        Random random = new Random(new SavedRandom(run).nextLong());
+        List<FactionAPI> factions = startingFactions();
+        FactionAPI faction = factions.get(random.nextInt(factions.size()));
+        PoolShip ship = startingShip(faction, random);
+        ShipPool pool = GameHulls.pool().drawForRun(ship, GameHulls.baseHulls(faction.getKnownShips()), run.rules,
+                random);
+        Shop shop = new BotPlayer(ship, run.rules, pool, GameHulls.officerSkills(), random).playTo(run.shop.cycle);
+        Opponent o = new Opponent();
+        o.name = "Bot Fleet";
+        o.factionId = faction.getId();
+        o.ships.addAll(shop.active());
+        o.flagship = shop.state().flagship;
+        run.opponent = o;
+    }
+
+    /** Counts a fight and opens the next Cycle. Returns false when the Run is over. */
+    public static boolean fightOver(ArenaRun run, boolean won) {
+        run.opponent = null;
+        if (won) run.wins++;
+        else run.losses++;
+        if (run.losses >= LOSSES) {
+            end();
+            return false;
+        }
+        shop(run).nextCycle();
+        return true;
+    }
+
+    /** True from the 10th win until the player goes Endless or ends the Run. */
+    public static boolean isWon(ArenaRun run) {
+        return run.wins >= WINS && !run.endless;
+    }
+
     /**
      * Makes the Run match the installed mods. Ends it and returns false when none of its ships exist any more.
      */
@@ -79,6 +119,13 @@ public final class RunManager {
         int lost = before - run.shop.ships.size();
         if (lost > 0) GCALog.warn("The Run lost " + lost + " ship(s) whose hull is no longer in the Ship Pool");
         if (!playable) end();
+        if (run.opponent != null) {
+            for (RunShip s : run.opponent.ships) {
+                if (GameHulls.pool().get(s.hullId) != null) continue;
+                run.opponent = null;
+                break;
+            }
+        }
         return playable;
     }
 
@@ -86,6 +133,6 @@ public final class RunManager {
         ArenaRun run = get();
         if (run == null) return;
         memory().unset(GCAConstants.MEM_RUN);
-        GCALog.info("Run ended at Run Cycle " + run.shop.cycle);
+        GCALog.info("Run ended at Run Cycle " + run.shop.cycle + ", " + run.wins + " wins, " + run.losses + " losses");
     }
 }

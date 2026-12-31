@@ -83,6 +83,9 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 - Everything is fully repaired each Cycle.
 - The player flies the flagship. Their character skills are zeroed during the fight and restored after,
   also on load if the game crashed. The Ghost Fleet's commander has no skills either.
+- A flagship that carries an officer keeps the benefit: the player gets that officer's skills for the fight.
+- A ship that leaves the map counts as lost. If the player leaves the battle early, the game's verdict stands.
+- The opponent is drawn when the fleet is locked, and saved: reloading does not change it.
 - Ships without an officer behave as Steady on both sides.
 
 ## Opponents ([#9](https://github.com/PaulRouss3l/ghost-core-arena/issues/9))
@@ -108,7 +111,8 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 - 0 credits for 0 to 2 wins, then 5,000 per win, Endless wins included.
 - One **Ghost Core** at the 10th win: level 6, elite Helmsmanship, Target Analysis, Impact Mitigation,
   Gunnery Implants, Combat Endurance and Field Modulation; Automated Ships ×3.5; Reckless; value 75.
-  It captains automated ships and can be handed in to factions.
+  It captains automated ships and can be handed in to factions. Vanilla fixes the reputation gain per core, and
+  gives 1 point for a core it does not know (Beta 2, Alpha 5).
 - **Ghost Earnings**: 500 credits per win of the player's Ghost Fleets, 20 paid wins per day at most. Asked
   at most once per real day, on an Arena visit. The server keeps a lifetime total and each save remembers
   what it collected, so a reload loses or doubles nothing.
@@ -119,7 +123,8 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 - With a compatible Slay the Sector: the Arena lives in its Descent Relay, behind a common menu.
   Compatible means 0.5.5 or later.
 - Otherwise: own station `gca_arena`. Checked on every load. Older Slay the Sector versions: two stations.
-- No Arena fight during a Slay the Sector Run, and the reverse. A paused Arena Run blocks nothing.
+- No Arena fight during a Slay the Sector Run, and the reverse: an Arena fight starts and ends inside the
+  Arena's dialog, so Slay the Sector's cannot open and needs no check. A paused Arena Run blocks nothing.
 - `gca_prepareRemoval` strips the mod from a save.
 - Slay the Sector side: [slay_the_sector#32](https://github.com/PaulRouss3l/slay_the_sector/issues/32).
 

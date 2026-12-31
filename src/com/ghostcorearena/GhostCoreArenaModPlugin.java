@@ -3,12 +3,14 @@ package com.ghostcorearena;
 import com.fs.starfarer.api.BaseModPlugin;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.ghostcorearena.combat.SwapGuard;
 import com.ghostcorearena.rules.Offer;
 import com.ghostcorearena.rules.Officer;
 import com.ghostcorearena.rules.RunShip;
 import com.ghostcorearena.rules.ShopRules;
 import com.ghostcorearena.rules.ShopState;
 import com.ghostcorearena.run.ArenaRun;
+import com.ghostcorearena.run.Opponent;
 import com.ghostcorearena.station.ArenaCampaignPlugin;
 import com.ghostcorearena.station.ArenaIntel;
 import com.ghostcorearena.station.ArenaStation;
@@ -31,6 +33,7 @@ public class GhostCoreArenaModPlugin extends BaseModPlugin {
     @Override
     public void configureXStream(XStream x) {
         x.alias("GCA_Run", ArenaRun.class);
+        x.alias("GCA_Opponent", Opponent.class);
         x.alias("GCA_ShopRules", ShopRules.class);
         x.alias("GCA_ShopState", ShopState.class);
         x.alias("GCA_RunShip", RunShip.class);
@@ -45,6 +48,7 @@ public class GhostCoreArenaModPlugin extends BaseModPlugin {
         SectorAPI sector = Global.getSector();
         sector.unregisterPlugin(GCAConstants.CAMPAIGN_PLUGIN);
         sector.registerPlugin(new ArenaCampaignPlugin());
+        sector.addTransientScript(new SwapGuard());
         ArenaStation.ensure();
         ArenaIntel.ensure();
     }

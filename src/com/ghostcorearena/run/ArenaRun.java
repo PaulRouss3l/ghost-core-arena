@@ -21,4 +21,8 @@ public final class ArenaRun implements Serializable {
     /** Hull ids of the Run Pool, the only ones this Run's Shop sells. */
     public ArrayList<String> pool;
     public ShopState shop;
+    /** Set once the fleet is locked, until the fight is over. */
+    public Opponent opponent;
+    /** The player went on after the 10th win. */
+    public boolean endless;
 }
