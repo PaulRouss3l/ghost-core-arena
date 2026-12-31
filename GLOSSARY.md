@@ -43,13 +43,18 @@ _Avoid_: rank, tier, grade
 
 **Rarity**
 A hull's class, the same whichever faction builds it: Common, Uncommon, Rare, Epic or Legendary.
-It sets the ship's price and how often the Shop offers it. Skins share their base hull's Rarity.
+It sets the ship's price and how often the Shop offers it.
 _Avoid_: tier (reserved for Shop Tier), quality, rarity within a faction
 
 **Ship Pool**
-Every hull the Shop can offer: all factions' combat hulls, minus restricted, boss, story,
+Every hull the Arena sells: all factions' base combat hulls (no skins), minus restricted, boss, story,
 automated and civilian hulls, and minus anything the Rarity overrides exclude.
 _Avoid_: deck, catalogue
+
+**Run Pool**
+The few hulls per Rarity drawn from the Ship Pool when a Run starts. That Run's Shop sells no others. Shown to
+the player as "Ships of this Run".
+_Avoid_: deck, draft, selection
 
 **Endless**
 Continuing a Run after its 10th win, with no win limit; it ends only on the last loss.

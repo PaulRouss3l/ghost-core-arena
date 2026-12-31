@@ -238,6 +238,25 @@ public final class Shop {
         state.flagship = s.uid;
     }
 
+    /**
+     * Forgets hulls that left the Ship Pool, for example because their mod was removed. Returns false when
+     * no ship is left to play with.
+     */
+    public boolean dropMissingHulls() {
+        state.ships.removeIf(s -> pool.get(s.hullId) == null);
+        for (int i = 0; i < state.offers.size(); i++) {
+            Offer o = state.offers.get(i);
+            if (o != null && pool.get(o.hullId) == null) state.offers.set(i, null);
+        }
+        if (pendingMerge() == null) state.pendingMerge = 0;
+        if (active().isEmpty()) {
+            for (RunShip s : bench()) if (fits(dp(s))) s.active = true;
+        }
+        if (active().isEmpty()) return false;
+        fixFlagship();
+        return true;
+    }
+
     /** If the flagship left the fleet, the active ship with the most DP takes over. */
     private void fixFlagship() {
         RunShip best = null;

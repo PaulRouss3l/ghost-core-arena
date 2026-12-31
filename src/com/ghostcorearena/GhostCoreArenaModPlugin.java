@@ -1,7 +1,20 @@
 package com.ghostcorearena;
 
-import com.ghostcorearena.util.GCALog;
 import com.fs.starfarer.api.BaseModPlugin;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.SectorAPI;
+import com.ghostcorearena.rules.Offer;
+import com.ghostcorearena.rules.Officer;
+import com.ghostcorearena.rules.RunShip;
+import com.ghostcorearena.rules.ShopRules;
+import com.ghostcorearena.rules.ShopState;
+import com.ghostcorearena.run.ArenaRun;
+import com.ghostcorearena.station.ArenaCampaignPlugin;
+import com.ghostcorearena.station.ArenaIntel;
+import com.ghostcorearena.station.ArenaStation;
+import com.ghostcorearena.util.GCAConstants;
+import com.ghostcorearena.util.GCALog;
+import com.thoughtworks.xstream.XStream;
 
 /**
  * Entry point for the Ghost Core Arena mod.
@@ -14,8 +27,25 @@ public class GhostCoreArenaModPlugin extends BaseModPlugin {
         GCALog.info("Hello world: application loaded");
     }
 
+    /** Short, stable save names. These classes and their fields must never be renamed after release. */
+    @Override
+    public void configureXStream(XStream x) {
+        x.alias("GCA_Run", ArenaRun.class);
+        x.alias("GCA_ShopRules", ShopRules.class);
+        x.alias("GCA_ShopState", ShopState.class);
+        x.alias("GCA_RunShip", RunShip.class);
+        x.alias("GCA_Officer", Officer.class);
+        x.alias("GCA_Offer", Offer.class);
+        x.alias("GCA_ArenaIntel", ArenaIntel.class);
+    }
+
     @Override
     public void onGameLoad(boolean newGame) {
         GCALog.info("Hello world: game loaded (newGame=" + newGame + ")");
+        SectorAPI sector = Global.getSector();
+        sector.unregisterPlugin(GCAConstants.CAMPAIGN_PLUGIN);
+        sector.registerPlugin(new ArenaCampaignPlugin());
+        ArenaStation.ensure();
+        ArenaIntel.ensure();
     }
 }

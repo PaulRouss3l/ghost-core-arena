@@ -112,7 +112,9 @@ class FleetCheckTest {
 
     static BotPlayer bot(int seed, ShopRules rules) {
         Random random = new Random(seed);
-        return new BotPlayer(start(random), rules, Vanilla.POOL, Vanilla.SKILLS, random);
+        PoolShip start = start(random);
+        ShipPool pool = Vanilla.POOL.drawForRun(start, Set.of(), rules, random);
+        return new BotPlayer(start, rules, pool, Vanilla.SKILLS, random);
     }
 
     @Test

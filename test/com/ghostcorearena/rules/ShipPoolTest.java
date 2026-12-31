@@ -44,12 +44,12 @@ class ShipPoolTest {
     }
 
     @Test
-    void skinsShareTheirBaseHullsRarityAndOverrides() {
+    void skinsAreNotSold() {
         HullFacts base = hull("base", "base", 20, 1f, Set.of(), Set.of());
         HullFacts skin = hull("skin", "base", 5, 1f, Set.of(), Set.of());
-        assertEquals(Rarity.EPIC, ShipPool.build(List.of(skin, base), Map.of()).get("skin").rarity);
-        Map<String, HullOverride> o = Map.of("base", HullOverride.of(Rarity.COMMON, null));
-        assertEquals(Rarity.COMMON, ShipPool.build(List.of(skin, base), o).get("skin").rarity);
+        ShipPool pool = ShipPool.build(List.of(skin, base), Map.of());
+        assertNull(pool.get("skin"));
+        assertEquals(Rarity.EPIC, pool.get("base").rarity);
         assertEquals(0, ShipPool.build(List.of(skin, base), Map.of("base", HullOverride.excluded())).size());
     }
 
@@ -87,6 +87,37 @@ class ShipPoolTest {
         assertEquals("wolf", Vanilla.POOL.pickStartingShip(List.of("wolf", "falcon"), random).hullId);
         assertEquals("falcon", Vanilla.POOL.pickStartingShip(List.of("falcon", "paragon"), random).hullId);
         assertNull(Vanilla.POOL.pickStartingShip(List.of("paragon"), random));
+    }
+
+    @Test
+    void runPoolHasTheStartingShipAndTheFactionsHulls() {
+        Set<String> faction = Set.of("omen", "medusa", "shrike", "wolf", "paragon", "aurora", "tempest", "hyperion");
+        ShopRules rules = ShopRules.builtIn();
+        PoolShip omen = Vanilla.POOL.get("omen");
+        for (int seed = 0; seed < 500; seed++) {
+            ShipPool run = Vanilla.POOL.drawForRun(omen, faction, rules, new Random(seed));
+            assertSame(omen, run.get("omen"));
+            assertEquals(run.hullIds(), Vanilla.POOL.drawForRun(omen, faction, rules, new Random(seed)).hullIds());
+            for (Rarity r : Rarity.values()) {
+                assertEquals(6, run.of(r).size(), r.name());
+                long known = Vanilla.POOL.of(r).stream().filter(s -> faction.contains(s.hullId)).count();
+                long drawn = run.of(r).stream().filter(s -> faction.contains(s.hullId)).count();
+                assertTrue(drawn >= Math.min(known, rules.poolFromFaction), r.name());
+            }
+        }
+    }
+
+    @Test
+    void smallClassGoesInTheRunPoolWhole() {
+        PoolShip a = new PoolShip("a", "a", Rarity.COMMON, 5);
+        PoolShip b = new PoolShip("b", "b", Rarity.EPIC, 5);
+        ShipPool run = new ShipPool(List.of(a, b)).drawForRun(a, Set.of(), ShopRules.builtIn(), new Random(1));
+        assertEquals(List.of("a", "b"), run.hullIds());
+    }
+
+    @Test
+    void onlySkipsHullsOfARemovedMod() {
+        assertEquals(List.of("omen", "wolf"), Vanilla.POOL.only(List.of("wolf", "gone", "omen")).hullIds());
     }
 
     @Test

@@ -170,6 +170,19 @@ class ShopTest {
     }
 
     @Test
+    void hullsOfARemovedModAreForgotten() {
+        buy("wolf");
+        state.ships.get(0).hullId = "gone";
+        offer("gone");
+        assertTrue(shop.dropMissingHulls());
+        assertNull(state.offers.get(0));
+        assertEquals(1, state.ships.size());
+        assertEquals(owned("wolf", 1).uid, state.flagship);
+        owned("wolf", 1).hullId = "gone";
+        assertFalse(shop.dropMissingHulls());
+    }
+
+    @Test
     void sellValues() {
         buy("wolf");
         RunShip wolf = owned("wolf", 1);
@@ -209,9 +222,9 @@ class ShopTest {
     void rulesRejectBadNumbers() {
         int[] five = {2, 3, 5, 7, 10};
         int[] sell = {1, 1, 2, 3, 5};
-        assertThrows(IllegalArgumentException.class, () -> new ShopRules(10, 5, 1, 5, 2, 4, 4, five, sell,
+        assertThrows(IllegalArgumentException.class, () -> new ShopRules(10, 5, 1, 5, 2, 4, 4, 6, 2, five, sell,
                 new int[] {0}, new int[] {15}, new int[] {4}, new int[][] {{70, 20, 0, 0, 0}}));
-        assertThrows(IllegalArgumentException.class, () -> new ShopRules(10, 5, 1, 5, 2, 4, 4, five, five,
+        assertThrows(IllegalArgumentException.class, () -> new ShopRules(10, 5, 1, 5, 2, 4, 4, 6, 2, five, five,
                 new int[] {0}, new int[] {15}, new int[] {4}, new int[][] {{70, 30, 0, 0, 0}}));
     }
 }

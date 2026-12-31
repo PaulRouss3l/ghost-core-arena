@@ -24,7 +24,8 @@ by an AI. The real campaign fleet is never at risk; only rewards come back.
 ## Ships and Rarity ([#6](https://github.com/PaulRouss3l/ghost-core-arena/issues/6), ADR 0001)
 
 - **Ship Pool**: all factions' combat hulls, minus restricted, boss, story, automated and civilian ones
-  (`CIVILIAN` without `COMBAT`). No D-hulls.
+  (`CIVILIAN` without `COMBAT`). No D-hulls and no skins: a faction that only knows a skin counts as
+  knowing its base hull.
 - **Rarity** from the `fleet pts` column: Common ≤6, Uncommon 7–11, Rare 12–17, Epic 18–24, Legendary ≥25.
   This is not the DP: the DP Limit uses real deployment points (`supplies/rec`). An Aurora has 17 fleet
   points and costs 30 DP. One class up for `rare_bp`, one more for a `rarity` column below 1, capped at Legendary. A server override wins.
@@ -33,7 +34,12 @@ by an AI. The real campaign fleet is never at risk; only rewards come back.
 ## Shop ([#7](https://github.com/PaulRouss3l/ghost-core-arena/issues/7))
 
 - 10 Fragments per Cycle, win or lose; up to 5 unspent carry over.
-- Each Offer rolls its Rarity, then a uniform hull in that class. Infinite supply. An empty class falls
+- **Run Pool**: at the start, the Run draws 6 hulls per Rarity from the Ship Pool, and its Shop sells no others.
+  The starting ship is always one of them. In each class the faction's hulls fill 2 of the 6 places first; the
+  rest is random among all hulls. The player can see the list. It is saved with the Run. Both numbers come from the server. Without
+  it, 208 modded hulls pushed the first Merge from about Cycle 7 to Cycle 14; with it, about Cycle 4 with or
+  without mods. More Offers barely helped.
+- Each Offer rolls its Rarity, then a uniform hull of that class in the Run Pool. Infinite supply. An empty class falls
   back to the nearest one below, else above.
 - Reroll: 1 Fragment, no limit. Freeze: free, per Offer, lasts until bought or released.
 - Bench: 5 slots.
@@ -111,6 +117,7 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 ## Station ([#8](https://github.com/PaulRouss3l/ghost-core-arena/issues/8), ADR 0003)
 
 - With a compatible Slay the Sector: the Arena lives in its Descent Relay, behind a common menu.
+  Compatible means 0.5.5 or later.
 - Otherwise: own station `gca_arena`. Checked on every load. Older Slay the Sector versions: two stations.
 - No Arena fight during a Slay the Sector Run, and the reverse. A paused Arena Run blocks nothing.
 - `gca_prepareRemoval` strips the mod from a save.

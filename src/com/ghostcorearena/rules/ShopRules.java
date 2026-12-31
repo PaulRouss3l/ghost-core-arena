@@ -1,7 +1,14 @@
 package com.ghostcorearena.rules;
 
-/** The Shop's numbers. The server sends them; {@link #builtIn()} is the offline copy. Tiers count from 1. */
-public final class ShopRules {
+import java.io.Serializable;
+
+/**
+ * The Shop's numbers. The server sends them; {@link #builtIn()} is the offline copy. Tiers count from 1.
+ * Saved with the Run, which keeps the numbers it started with.
+ */
+public final class ShopRules implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     public final int income;
     public final int carryOver;
     public final int rerollCost;
@@ -9,6 +16,9 @@ public final class ShopRules {
     public final int xpPerCycle;
     public final int xpBought;
     public final int xpCost;
+    /** Hulls of each Rarity in a Run Pool, and how many of those places the Run's faction fills first. */
+    public final int poolSize;
+    public final int poolFromFaction;
     /** Per Rarity. */
     private final int[] price;
     private final int[] sell;
@@ -20,7 +30,8 @@ public final class ShopRules {
     private final int[][] odds;
 
     public ShopRules(int income, int carryOver, int rerollCost, int benchSize, int xpPerCycle, int xpBought,
-                     int xpCost, int[] price, int[] sell, int[] tierXp, int[] dpLimit, int[] offers, int[][] odds) {
+                     int xpCost, int poolSize, int poolFromFaction, int[] price, int[] sell, int[] tierXp,
+                     int[] dpLimit, int[] offers, int[][] odds) {
         this.income = income;
         this.carryOver = carryOver;
         this.rerollCost = rerollCost;
@@ -28,6 +39,8 @@ public final class ShopRules {
         this.xpPerCycle = xpPerCycle;
         this.xpBought = xpBought;
         this.xpCost = xpCost;
+        this.poolSize = poolSize;
+        this.poolFromFaction = poolFromFaction;
         this.price = price.clone();
         this.sell = sell.clone();
         this.tierXp = tierXp.clone();
@@ -43,6 +56,7 @@ public final class ShopRules {
         int tiers = tierXp.length;
         require(income > 0 && carryOver >= 0 && rerollCost > 0 && benchSize >= 0 && xpPerCycle >= 0
                 && xpBought > 0 && xpCost > 0, "amounts must be positive");
+        require(poolFromFaction >= 0 && poolSize > 0 && poolFromFaction <= poolSize, "bad Run Pool size");
         require(price.length == classes && sell.length == classes, "one price and one sell value per Rarity");
         require(tiers > 0 && tierXp[0] == 0, "Tier 1 needs no XP");
         require(dpLimit.length == tiers && offers.length == tiers && odds.length == tiers, "one entry per Tier");
@@ -66,7 +80,7 @@ public final class ShopRules {
     }
 
     public static ShopRules builtIn() {
-        return new ShopRules(10, 5, 1, 5, 2, 4, 4,
+        return new ShopRules(10, 5, 1, 5, 2, 4, 4, 6, 2,
                 new int[] {2, 3, 5, 7, 10},
                 new int[] {1, 1, 2, 3, 5},
                 new int[] {0, 4, 12, 24, 40, 60},

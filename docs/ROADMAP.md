@@ -7,13 +7,13 @@ smoke-test list for the human tester. Design: `DESIGN.md`. Terms: `GLOSSARY.md`.
 
 Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ verified in game.
 
-**Current target: S2** — station and Run screen. S0 still needs its in-game check; S1 is covered by
+**Current target: S2 in-game test** (`SMOKE_TEST.md`, which also covers S0 and the shared station of S7), then S3. S1 is covered by
 `./test.sh`.
 
 ## S0 — Scaffold
 
-- 🟡 Build/validate/run/release harness copied from Slay the Sector; tools vendored in `tools/`.
-- 🟡 Hello world: `[GhostCoreArena] Hello world: application loaded` (launch) and
+- ✅ Build/validate/run/release harness copied from Slay the Sector; tools vendored in `tools/`.
+- ✅ Hello world: `[GhostCoreArena] Hello world: application loaded` (launch) and
   `... game loaded (newGame=…)` (new game / load) appear in `starsector.log`.
 
 ## S1 — Rules module
@@ -23,9 +23,10 @@ Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ veri
 
 ## S2 — Station and Run screen (offline)
 
-- ⬜ Own station `gca_arena`, intel entry, dialog, faction choice, starting ship.
-- ⬜ Two-column Run screen: buy, sell, Freeze, Reroll, XP, Bench, Merge, flagship.
-- ⬜ Run state saved, paused and resumed.
+- 🟡 Own station `gca_arena`, intel entry, dialog, faction choice, starting ship.
+- 🟡 Two-column Run screen: buy, sell, Freeze, Reroll, XP, Bench, Merge, flagship.
+- ✅ Run state saved, paused and resumed.
+- 🟡 Run Pool: 6 hulls per Rarity for each Run, visible from the Run screen.
 
 ## S3 — Fight (offline Runs playable end to end)
 
@@ -50,8 +51,11 @@ Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ veri
 
 ## S7 — Shared station
 
-- ⬜ Common menu in the Descent Relay, station move on load, mutual blocking.
-- ⬜ Slay the Sector side (slay_the_sector#32).
+Done early, before S3, except the parts marked ⬜.
+
+- 🟡 Common menu in the Descent Relay, station move on load, Arena closed during a Slay the Sector Run.
+- 🟡 Slay the Sector side (slay_the_sector#32), in its 0.5.5.
+- ⬜ Slay the Sector closed during an Arena fight (needs S3).
 - ⬜ `gca_prepareRemoval`.
 
 ## S8 — v0.1 release

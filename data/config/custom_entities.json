@@ -1,0 +1,10 @@
+{
+	"gca_arena_station": {
+		"baseId": "station_mining00",
+		"defaultName": "Ghost Core Arena",
+		"nameInText": "arena station",
+		"shortName": "arena",
+		"showNameOnMap": true,
+		"tags": []
+	}
+}

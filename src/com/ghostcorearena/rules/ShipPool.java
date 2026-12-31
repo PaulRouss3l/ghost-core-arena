@@ -4,14 +4,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Every hull the Shop can offer, by Rarity. Built from hull facts plus the server's overrides. */
+/**
+ * Hulls by Rarity: every one the Arena sells, built from hull facts plus the server's overrides, or the Run Pool
+ * drawn from it.
+ */
 public final class ShipPool {
 
     /** Hulls that are never sold: restricted, boss, story and automated ones. */
@@ -31,26 +33,23 @@ public final class ShipPool {
     }
 
     public static ShipPool build(Collection<HullFacts> facts, Map<String, HullOverride> overrides) {
-        Map<String, HullFacts> all = new HashMap<>();
-        for (HullFacts f : facts) all.put(f.id, f);
         List<PoolShip> ships = new ArrayList<>();
         for (HullFacts f : facts) {
             HullOverride own = overrides.get(f.id);
-            HullOverride base = overrides.get(f.baseId);
-            if ((own != null && own.exclude) || (base != null && base.exclude)) continue;
+            if (own != null && own.exclude) continue;
             String variant = own != null && own.variantId != null ? own.variantId
                     : f.variants.isEmpty() ? null : f.variants.get(0);
             if (variant == null || !sellable(f)) continue;
             Rarity rarity = own != null && own.rarity != null ? own.rarity
-                    : base != null && base.rarity != null ? base.rarity
-                    : rarityOf(all.getOrDefault(f.baseId, f));
+                    : rarityOf(f);
             ships.add(new PoolShip(f.id, variant, rarity, f.deployPoints));
         }
         return new ShipPool(ships);
     }
 
     private static boolean sellable(HullFacts f) {
-        return f.ship && !f.automated && f.deployPoints > 0
+        // Skins are left out: they would make Merges rarer and popular hulls more common.
+        return f.ship && !f.automated && f.deployPoints > 0 && f.id.equals(f.baseId)
                 && !f.id.endsWith(D_HULL_SUFFIX)
                 && Collections.disjoint(f.tags, EXCLUDED_TAGS)
                 && Collections.disjoint(f.hints, EXCLUDED_HINTS)
@@ -66,6 +65,39 @@ public final class ShipPool {
         if (f.tags.contains("rare_bp")) steps++;
         if (f.rarityColumn < 1f) steps++;
         return base.up(steps);
+    }
+
+    /**
+     * The Run Pool: a few hulls per Rarity, so that copies turn up however many ships the mods add. It always has
+     * the starting ship. In each class the faction's hulls fill their places first, then any hull can come.
+     */
+    public ShipPool drawForRun(PoolShip starting, Collection<String> factionHulls, ShopRules rules, Random random) {
+        List<PoolShip> drawn = new ArrayList<>();
+        for (Rarity r : Rarity.values()) {
+            List<PoolShip> left = new ArrayList<>(byRarity.get(r));
+            Collections.shuffle(left, random);
+            List<PoolShip> chosen = new ArrayList<>();
+            if (left.remove(starting)) chosen.add(starting);
+            for (PoolShip s : left) {
+                if (chosen.size() < rules.poolFromFaction && factionHulls.contains(s.hullId)) chosen.add(s);
+            }
+            left.removeAll(chosen);
+            int missing = Math.min(rules.poolSize - chosen.size(), left.size());
+            chosen.addAll(left.subList(0, missing));
+            drawn.addAll(chosen);
+        }
+        return new ShipPool(drawn);
+    }
+
+    /** The part of this pool with these hulls. Unknown ids are skipped: their mod may be gone. */
+    public ShipPool only(Collection<String> hullIds) {
+        List<PoolShip> l = new ArrayList<>();
+        for (String id : hullIds) if (byId.containsKey(id)) l.add(byId.get(id));
+        return new ShipPool(l);
+    }
+
+    public List<String> hullIds() {
+        return new ArrayList<>(byId.keySet());
     }
 
     /** The ship for this hull, or null when the hull is not in the pool. */
