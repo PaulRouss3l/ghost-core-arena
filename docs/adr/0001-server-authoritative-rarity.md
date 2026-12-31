@@ -19,3 +19,10 @@ snapshots that break the table.
 - Other mods cannot rate their own hulls; we add server-side override rows when needed.
 - Offline (bots-only) Runs use the last table the server sent for that fingerprint, else a
   built-in copy of the formula with no overrides. Those Runs never upload.
+
+## Extension: Shop economy (#7)
+
+The same reasoning covers the Shop's numbers: Fragment income, prices, sell values, Rarity odds,
+Shop Tier thresholds and DP Limits. The server sends them with the Rarity table, so balance changes
+need no mod release. A Run keeps the numbers it started with until it ends. Offline Runs use the
+last numbers received, else a copy built into the mod, and never upload.

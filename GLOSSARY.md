@@ -18,6 +18,18 @@ Where the player spends Ghost Core Fragments on new ships between fights. Its of
 weighted by Rarity.
 _Avoid_: market, store
 
+**Offer**
+One ship for sale in the Shop, in its own slot.
+_Avoid_: card, item, listing
+
+**Reroll**
+Paying Fragments to replace every Offer that is not under Freeze.
+_Avoid_: refresh, restock
+
+**Freeze**
+Holding one Offer so it survives Rerolls and the next Cycle, until bought or released.
+_Avoid_: lock, reserve
+
 **Shop Tier**
 The Shop's level. It rises a little every Cycle, and the player can pay Fragments to raise it
 faster. A higher Tier offers rarer ships more often and raises the DP Limit.
@@ -53,10 +65,12 @@ _Avoid_: reserve, storage, hangar
 
 **DP Limit**
 The total deployment points the player's active (non-Bench) fleet may hold. Grows with Shop Tier.
+A merged ship counts the same as one unmerged copy, whatever its Star Level.
 _Avoid_: fleet cap, budget
 
 **Ghost Core Fragment**
-The Run's currency, spent in the Shop. Only exists inside a Run.
+The Run's currency, spent in the Shop. Only exists inside a Run. Every Cycle grants the same amount,
+win or lose, and only a few unspent Fragments carry over.
 _Avoid_: credits, gold, points
 
 **Ghost Fleet**
