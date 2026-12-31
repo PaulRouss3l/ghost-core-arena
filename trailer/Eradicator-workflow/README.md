@@ -542,6 +542,23 @@ Run after the render (7c or 5b), before the encoding. Adds 72 frames made from t
 Full size: 7c with `-- --outdir output/step8/8l_1080p/frames`, then 8k, then
 `scripts/step6b_encode.sh output/step8/8l_1080p/frames output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4 0`.
 
+### 9. Sound, from the game files
+
+```bash
+blender --background output/step8/8g_toon_scene/eradicator_armed_toon.blend --python-exit-code 1 --python scripts/step9a_sound_cues.py
+$PY scripts/step9b_sound_mix.py --game ~/Downloads/starsector \
+  --video output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4 --output output/step9/eradicator_armed_toon_1080p_sound.mp4
+```
+
+9a exports the distance and left / right position of the engines and of each shot. 9b mixes (5 s): engine, turrets, shots, projectiles
+passing by, hit, static that follows the fade of step 8k. Files, levels and speeds are in `scripts/sound.json`. The picture is not re-encoded.
+
+- Shots use the sound of each weapon in the game (`sounds.json`). The game has no turret sound: a fast engine loop replaces it.
+- `delay`: shots sound 2-3 frames after the first flash drawing, when the shell comes out. On the first drawing it feels too early.
+- **License**: the sounds belong to Fractal Softworks. The game files are read from the game folder, never copied here. The license forbids
+  commercial use, and only authorizes mods explicitly: ask Fractal Softworks before publishing a video with them.
+- Expected QA: 11.833 s, -16 LUFS, true peak below -1 dB, last 5 frames 0.
+
 ### Cel-shaded armed ship
 
 ```bash
@@ -589,6 +606,8 @@ trailer/Eradicator-workflow/
 │   ├── aim.json, step8i_aim.py     ← turrets aim at the camera
 │   ├── step8j_fire.py              ← projectiles, flashes, smoke, recoil
 │   ├── step8k_signal_loss.py       ← static + fade to black, after the render
+│   ├── step9a_sound_cues.py        ← distances and positions for the mix
+│   ├── step9b_sound_mix.py         ← sound from the game files, settings in sound.json
 │   └── rebuild.sh                  ← all of the above, from the kept files
 ├── output/                         ← kept files only
 │   ├── step2_hd/2a_enhance, 2a_upscale       ← chosen redraw, 16x texture
@@ -624,4 +643,5 @@ Textures are packed in both `.blend` files. `.gitignore` lists what is versioned
 | Turrets fire at the camera | Cel: validated. Realistic: muzzle flashes still too cartoonish |
 | Signal loss | Validated |
 | Armed ship, cel, 1080p | Done: `output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4` (284 frames) |
+| Sound | Validated: `output/step9/`, kept locally only (license of the sounds, public repository) |
 | Armed ship, realistic, 1080p | To do, on request |
