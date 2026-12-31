@@ -104,6 +104,22 @@ for i in range(3):
     d.rectangle((225, 95 + i * 130, 225 + 480 * (.9 - .25 * i), 130 + i * 130), fill=c)
     d.text((225, 145 + i * 130), ("READY", "READY", "LOADING")[i], font=font(38), fill=c)
 save(im, "weapons_1")
+# the same two once the target is locked (step 3)
+im, d, c = page("weapons", "TARGET LOCKED")
+d.rectangle((14, 70, W - 15, H - 15), fill=tuple(int(v * .30) for v in c))
+paste(im, ship(ENEMY, (255, 235, 235), 330, 32), 250, 290)
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        x, y = 250 + sx * 190, 290 + sy * 190
+        d.line((x, y - sy * 80, x, y, x - sx * 80, y), fill=(255, 235, 235), width=14)
+bars(d, (255, 235, 235), 505, 90, [(t, 1.0) for t, _ in GUNS], 210)
+save(im, "weapons_lock_0")
+im, d, c = page("weapons", "LOCK")
+for i in range(3):
+    d.rectangle((40, 95 + i * 130, 200, 200 + i * 130), fill=c)
+    d.rectangle((225, 95 + i * 130, 705, 130 + i * 130), fill=c)
+    d.text((225, 145 + i * 130), "READY", font=font(38), fill=(255, 235, 235))
+save(im, "weapons_lock_1")
 
 # engines: two nacelles and gauges
 im, d, c = page("engines", "ENGINES")

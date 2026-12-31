@@ -40,9 +40,27 @@ Output: `output/step2/2b_bridge/bridge.blend`, overwritten on each run: save GUI
 - Window: `nebula_s1.png` of the Eradicator scene. Ceiling in its own collection, hidden in the `plan` view.
 - Cameras: `Cam_wide`, `Cam_captain`, `Cam_weapons`, `Cam_front`, `Cam_plan`.
 
+## Step 3 — Shot — `AUTO`, camera, rhythm and sound validated by the user (`MANUAL`)
+
+```bash
+$BLENDER --background output/step2/2b_bridge/bridge.blend --python-exit-code 1 --python scripts/step3a_shot.py        # bridge_shot.blend, 5 s
+for i in 0 1 2; do $BLENDER --background output/step3/3a_shot/bridge_shot.blend --python-exit-code 1 \
+  --python scripts/step3b_render.py -- --outdir output/step3/3b_frames --part $i/3 & done; wait      # preview: --scale 50 and another OUTDIR
+../Eradicator-workflow/scripts/step6b_encode.sh output/step3/3b_frames output/step3/bridge_shot_1080p.mp4 0
+$PY scripts/step3c_sound_mix.py --game ~/Downloads/starsector --video output/step3/bridge_shot_1080p.mp4 --output output/step3/3c_sound/bridge_shot_1080p_sound.mp4
+```
+
+- 126 frames, 24 fps: alarm (`ALERT`, 20), the crew gets busy, the camera flies over the table, the captain raises the fist (`RAISE`, 72)
+  and gives the order to fire (`FIRE`, 96). Cut to the armed shot of `../Eradicator-workflow`.
+- `scripts/acting.py` (shared with the Aurora): key poses by bone direction (`Actor`), animated lights, screens, camera, target reticle.
+- The rig has only thumb and index bones: the whole hand follows the index. `flat` = open hand, `fist` = closed.
+- Frames are never overwritten: empty `3b_frames` or use another folder after a change. 3 processes at most on 8 GB of GPU memory.
+- Sound: levels and frames in `scripts/sound.json`. **License**: the sounds belong to Fractal Softworks. They are read from the game folder;
+  `3c_sound/` is not versioned (public repository).
+
 ## Status
 
 | Step | Status |
 |---|---|
 | Bridge, stations, seated crew | Room validated, yellow/orange armour chosen for the crew, original armour for the captain. Versioned: `output/step2/2b_bridge/bridge.blend` |
-| Action, camera move, sound | To do |
+| Shot: red alert, order to fire | Validated in 1080p with sound. Versioned: `output/step3/3a_shot/bridge_shot.blend`, `output/step3/bridge_shot_1080p.mp4` (no sound). The version with sound stays local (license) |
