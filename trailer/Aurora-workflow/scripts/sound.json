@@ -1,0 +1,21 @@
+{
+  "_doc": "Sound of the space shot, step 6c (../Bridge-workflow/scripts/step3c_sound_mix.py). Files are read from the game folder (sounds/), never copied in this repository. db: level. speed: 1 = original pitch. at, keys: frames. x: -1 left .. 1 right. echo: db added to what goes to the echo.",
+  "frames": 120,
+  "loops": [
+    {"_doc": "space", "file": "sfx_terrain/terrain_nebula_default.ogg", "drive": 3, "keys": [[1, -34], [120, -32]]},
+    {"_doc": "cruise: louder when the camera passes the engines, cut before the jets", "file": "sfx_engines/engine_03_hitek_03_cruiser.ogg", "drive": 4, "keys": [[1, -28], [30, -25], [52, -20], [66, -20], [70, -40], [73, -60], [120, -60]]},
+    {"_doc": "Plasma Jets, sound and pitch of the game", "file": "sfx_systems/maneuvering_jets_loop.ogg", "speed": 1.2, "keys": [[1, -70], [72, -70], [74, -18], [80, -17], [87, -14], [96, -21], [108, -28], [120, -36]]},
+    {"_doc": "body under the jets", "file": "sfx_abilities/ability-emergency_burn_02_loop.ogg", "drive": 4, "keys": [[1, -70], [72, -70], [75, -22], [80, -20], [87, -15], [98, -22], [110, -29], [120, -36]]}
+  ],
+  "cues": [
+    {"_doc": "engines cut", "file": "sfx_systems/burn_drive_deactivate.ogg", "at": [66], "db": -15, "speed": 1.2},
+    {"_doc": "ignition, sound and pitch of the game", "file": "sfx_systems/maneuvering_jets_activate.ogg", "at": [73], "db": -6, "speed": 1.2, "echo": 4},
+    {"file": "sfx_systems/emp_emitter_impact_02.ogg", "at": [73], "db": -17, "speed": 1.3},
+    {"_doc": "leap", "file": "sfx_engines/engine_boost_01.ogg", "at": [78], "db": -3, "echo": 4},
+    {"file": "sfx_impacts/gun_hit_heavy_01.ogg", "at": [81], "db": -7, "speed": 0.6, "lowpass": 500, "echo": 5}
+  ],
+  "scatter": [],
+  "room": {"_doc": "long dark tail, for the size", "seconds": 2.2, "db": -15, "lowpass": 1600},
+  "loudness": -17,
+  "peak_db": -1.5
+}

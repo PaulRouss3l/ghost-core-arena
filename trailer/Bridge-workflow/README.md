@@ -54,6 +54,7 @@ $PY scripts/step3c_sound_mix.py --game ~/Downloads/starsector --video output/ste
   and gives the order to fire (`FIRE`, 96). Cut to the armed shot of `../Eradicator-workflow`.
 - `scripts/acting.py` (shared with the Aurora): key poses by bone direction (`Actor`), animated lights, screens, camera, target reticle.
 - The rig has only thumb and index bones: the whole hand follows the index. `flat` = open hand, `fist` = closed.
+- Blinking frames: `$PY scripts/step3d_check.py VIDEO.mp4`. A full GPU memory can drop objects from a frame without any error.
 - Frames are never overwritten: empty `3b_frames` or use another folder after a change. 3 processes at most on 8 GB of GPU memory.
 - Sound: levels and frames in `scripts/sound.json`. **License**: the sounds belong to Fractal Softworks. They are read from the game folder;
   `3c_sound/` is not versioned (public repository).

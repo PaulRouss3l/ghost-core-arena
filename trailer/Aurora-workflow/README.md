@@ -138,6 +138,25 @@ for i in 0 1 2; do $BLENDER --background output/step5/5b_toon/aurora_toon.blend 
 - Flames: 3 nested layers per nozzle, a new drawing every 2 frames. `--mode jets` green (chosen), `cruise` blue; `--length`.
 - Windows: blue pixels with red / blue below 0.35 (windows 0.0 to 0.2, armour above 0.5). A mask on the blue alone also took the lit armour.
 
+## Step 6 — Space shot — `AUTO`, camera and rhythm validated by the user (`MANUAL`)
+
+```bash
+W=../Bridge-workflow/scripts
+$BLENDER --background output/step5/5b_toon/aurora_toon.blend --python-exit-code 1 --python scripts/step6a_shot.py                  # aurora_shot.blend, 5 s
+$BLENDER --background output/step6/6a_shot/aurora_shot.blend --python-exit-code 1 --python $W/step3b_render.py -- --outdir output/step6/6b_frames
+$E/step6b_encode.sh output/step6/6b_frames output/step6/aurora_shot_1080p.mp4 0
+$PY $W/step3c_sound_mix.py --game ~/Downloads/starsector --video output/step6/aurora_shot_1080p.mp4 \
+  --output output/step6/6c_sound/aurora_shot_1080p_sound.mp4 --wav output/step6/6c_sound/mix.wav
+```
+
+- 120 frames, 24 fps: blue cruise, camera along the flank; the exhaust dies (`CUT`, 66), Plasma Jets in green (`JETS`, 73), the ship leaps away (`LEAP`, 80).
+- **One Blender process in 1080p** (3 GB each, 80 s in total). With three, the 8 GB of the GPU were full and the ship was missing from 4 frames, without any error.
+  Check with `$PY $W/step3d_check.py output/step6/aurora_shot_1080p.mp4`. Three processes are fine for a preview (`--scale 50`, another OUTDIR).
+- The flank jets only fire with the Plasma Jets, as in the game.
+- `exhaust_light`: lights the stern, the sun comes from the bow.
+- Dust and speed lines have no depth and no normal pass, else the outlines draw black dots around the smallest ones.
+- Sound: `scripts/sound.json`. Plasma Jets: file and pitch of the game. **License**: the sounds belong to Fractal Softworks, `6c_sound/` is not versioned.
+
 ## Status
 
 | Step | Status |
@@ -146,4 +165,4 @@ for i in 0 1 2; do $BLENDER --background output/step5/5b_toon/aurora_toon.blend 
 | Engines | Validated; flank jets included |
 | Weapons | Validated. The realistic `output/step4/4g_armed/aurora_round_ceramic.blend`, input of step 5b, is in git at commit `5de7433` |
 | Cel version | Validated. Final model, versioned: `output/step5/5b_toon/aurora_toon.blend` |
-| Scene, camera, sound | To do |
+| Space shot | Validated in 1080p with sound. Versioned: `output/step6/6a_shot/aurora_shot.blend`, `output/step6/aurora_shot_1080p.mp4` (no sound). The version with sound stays local (license) |
