@@ -103,8 +103,8 @@ Credits a player's Ghost Fleets earn by beating other players, collected at the 
 _Avoid_: offline rewards, passive income
 
 **Arena**
-The place in the campaign where the player starts Runs. Shares its station with Slay the Sector's
-Descent Relay when both mods are installed.
+The place in the campaign where the player starts Runs. It is inside Slay the Sector's Descent Relay
+when both mods are installed, else on its own station.
 
 ## Relationships
 
@@ -115,5 +115,6 @@ Descent Relay when both mods are installed.
 - When no player's **Ghost Fleet** fits, a **Bot Fleet** takes its place.
 - **Rarity** and **Shop Tier** together decide what the **Shop** offers.
 - Players only meet **Ghost Fleets** recorded with the same mods and versions, utility mods aside.
+- A Run can be paused between **Cycles**: the player leaves the **Arena** and comes back later.
 - A Run ends at 3 losses or 10 wins; after 10 wins the player may go **Endless**.
 - The **DP Limit** applies to the active fleet only; the **Bench** holds the rest.
