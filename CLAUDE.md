@@ -31,7 +31,8 @@ Domain terms: `GLOSSARY.md`.
 
 ## Hard constraints
 
-- **Java only.** Do not introduce Kotlin.
+- **Java only in the mod** (Java 17, the game's JRE). Do not introduce Kotlin there. Only `server/` is
+  Kotlin (`docs/adr/0002-kotlin-server-shared-java-rules.md`).
 - **Id prefix `gca_`** on every new id (hulls, weapons, factions, entities, rules, memory keys,
   settings keys). The validator enforces it.
 - **Never wipe / regenerate the vanilla sector.** The mod is purely additive.

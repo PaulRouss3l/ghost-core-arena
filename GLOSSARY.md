@@ -76,7 +76,19 @@ _Avoid_: credits, gold, points
 **Ghost Fleet**
 A frozen snapshot of another player's Run fleet at a given Cycle, fought under AI control. Never
 live: its owner is not playing when you fight it.
-_Avoid_: enemy fleet, PvP fleet, bot fleet
+_Avoid_: enemy fleet, PvP fleet
+
+**Bot Fleet**
+A generated fleet that stands in for a Ghost Fleet when none fits. Fighting one never changes Rating.
+_Avoid_: fake ghost, NPC fleet
+
+**Rating**
+A player's strength score, one per player, updated when a Run ends.
+_Avoid_: rank, MMR, score
+
+**Ladder**
+The public list of players ordered by Rating.
+_Avoid_: leaderboard, ranking
 
 **Ghost Core**
 The in-game AI that commands a Ghost Fleet in battle. Gives the mod its name.
@@ -95,7 +107,8 @@ Descent Relay when both mods are installed.
 - The player flies and commands their own fleet; a **Ghost Core** commands the **Ghost Fleet**.
 - In Cycle N the player fights a **Ghost Fleet** recorded by another player at Cycle N.
 - The player's fleet at each Cycle becomes a **Ghost Fleet** for others.
+- When no player's **Ghost Fleet** fits, a **Bot Fleet** takes its place.
 - **Rarity** and **Shop Tier** together decide what the **Shop** offers.
-- Players only meet **Ghost Fleets** recorded with exactly the same mods.
+- Players only meet **Ghost Fleets** recorded with the same mods and versions, utility mods aside.
 - A Run ends at 3 losses or 10 wins; after 10 wins the player may go **Endless**.
 - The **DP Limit** applies to the active fleet only; the **Bench** holds the rest.
