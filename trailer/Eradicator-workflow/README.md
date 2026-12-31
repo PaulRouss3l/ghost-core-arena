@@ -612,17 +612,15 @@ trailer/Eradicator-workflow/
 ├── output/                         ← kept files only
 │   ├── step2_hd/2a_enhance, 2a_upscale       ← chosen redraw, 16x texture
 │   ├── step4/4a_skybox/candidates            ← the 2 chosen nebulae
-│   ├── step6/eradicator_space.mp4            ← final video, realistic, no weapons
-│   ├── step7/7d_1080p/eradicator_toon_1080p.mp4  ← final video, cel, no weapons
 │   └── step8/
 │       ├── 8a_redraw/                        ← chosen weapon redraws
-│       ├── 8j_fire/eradicator_armed_fire.blend ← FINAL SCENE, realistic (Cycles)
 │       ├── 8g_toon_scene/eradicator_armed_toon.blend  ← FINAL SCENE, cel (EEVEE)
 │       └── 8l_1080p/eradicator_armed_toon_1080p.mp4 ← FINAL VIDEO, cel, weapons + signal loss
 └── reference/                      ← game sprite copies
 ```
 
-Textures are packed in both `.blend` files. `.gitignore` lists what is versioned.
+Only the cel look is kept (user decision). The realistic scene `8j_fire/eradicator_armed_fire.blend`, input of the cel one, is rebuilt by
+`scripts/rebuild.sh`; the old videos without weapons are in git at commit `ca019b1`. Textures are packed in the `.blend`. `.gitignore` lists what is versioned.
 
 ---
 
@@ -637,11 +635,10 @@ Textures are packed in both `.blend` files. `.gitignore` lists what is versioned
 
 | Step | Status |
 |------|--------|
-| Ship without weapons, realistic | Done: `output/step6/eradicator_space.mp4` (1080p, grain 10) |
-| Ship without weapons, cel | Done: `output/step7/7d_1080p/eradicator_toon_1080p.mp4` (1080p) |
-| Armed ship, stern, turrets, camera B | Validated: `8j_fire` (realistic), `8g_toon_scene` (cel) |
-| Turrets fire at the camera | Cel: validated. Realistic: muzzle flashes still too cartoonish |
+| Ship without weapons, realistic and cel | Done, replaced by the armed ship: videos deleted |
+| Armed ship, stern, turrets, camera B | Validated: `8g_toon_scene` (cel) |
+| Turrets fire at the camera | Validated |
 | Signal loss | Validated |
 | Armed ship, cel, 1080p | Done: `output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4` (284 frames) |
 | Sound | Validated: `output/step9/`, kept locally only (license of the sounds, public repository) |
-| Armed ship, realistic, 1080p | To do, on request |
+| Armed ship, realistic, 1080p | Dropped: only the cel look is kept |

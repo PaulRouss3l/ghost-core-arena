@@ -1,6 +1,6 @@
 """Step 2f - Turntable of the ship, to judge the model. The .blend is only read, existing frames are kept.
 
-  blender --background output/step2_hd/2d_mesh/aurora_hd.blend --python scripts/step2f_turntable.py -- [--frames 96]
+  blender --background output/step2_hd/2d_mesh/aurora_round.blend --python scripts/step2f_turntable.py -- [--frames 96]
 """
 import argparse
 import math

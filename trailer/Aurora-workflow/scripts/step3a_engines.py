@@ -1,6 +1,6 @@
 """Step 3a - Engine bank on the stern, exhaust (green: plasma jets on), lit windows.
 
-  blender --background output/step2_hd/2d_mesh/aurora_hd.blend --python-exit-code 1 --python scripts/step3a_engines.py -- [options]
+  blender --background output/step2_hd/2d_mesh/aurora_round.blend --python-exit-code 1 --python scripts/step3a_engines.py -- [options]
 
 The input .blend is only read. Positions: engineSlots of aurora.ship (HIGH_TECH style), aligned on the cells drawn
 in the sprite. Two small jets on the flanks (`SIDE`).

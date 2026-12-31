@@ -5,8 +5,6 @@ __pycache__/
 !/output/**/
 !/output/step2_hd/2a_*/*.png
 !/output/step4/4a_skybox/candidates/nebula_s[14].png
-!/output/step6/*.mp4
-!/output/step7/7d_1080p/*.mp4
 !/output/step8/8a_redraw/*_sprite.png
 !/output/step8/8a_redraw/*.json
 !/output/step8/8a_redraw/heavymauler_d0.9_s5.png
@@ -16,6 +14,5 @@ __pycache__/
 !/output/step8/8a_redraw/reaper_d0.9_s1.png
 !/output/step8/8a_redraw/vulcan_d0.9_s5.png
 !/output/step8/8g_toon_scene/*.blend
-!/output/step8/8j_fire/*.blend
 !/output/step8/8l_1080p/*.mp4
 /output/rebuild/

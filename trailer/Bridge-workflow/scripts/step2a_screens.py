@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 p = argparse.ArgumentParser()
 p.add_argument("--game", required=True)
 p.add_argument("--outdir", default="output/step2/2a_screens")
+p.add_argument("--side", choices=("eradicator", "aurora"), default="eradicator", help="whose bridge")
 a = p.parse_args()
 os.makedirs(a.outdir, exist_ok=True)
 G = os.path.expanduser(a.game) + "/graphics/ships/"
@@ -20,6 +21,14 @@ font = lambda s: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans
 rng = np.random.default_rng(4)
 SHIP = {"eradicator": G + "eradicator/eradicator_base.png", "aurora": G + "aurora/aurora.png"}
 COL = {"shields": (70, 215, 225), "weapons": (255, 84, 50), "engines": (255, 160, 45), "helm": (150, 225, 90), "tactical": (255, 176, 60)}
+
+OWN, ENEMY = a.side, "aurora" if a.side == "eradicator" else "eradicator"
+GUNS = [("MAULER", 1.0), ("HVD", .8), ("RAILGUN", .65), ("REAPER", 1.0), ("RANGE", .42)]
+ALERT, HOT, TABLE = (255, 84, 50), (255, 70, 40), (46, 24, 6)
+if a.side == "aurora":
+    COL = {"shields": (70, 215, 235), "weapons": (255, 92, 128), "engines": (70, 240, 150), "helm": (140, 160, 255), "tactical": (90, 190, 255)}
+    GUNS = [("PHASE LANCE", 1.0), ("ION PULSER", .8), ("IR PULSE", .65), ("SABOT", 1.0), ("RANGE", .42)]
+    ALERT, HOT, TABLE = (255, 92, 128), (255, 255, 255), (6, 20, 40)
 
 
 def ship(name, colour, h, turn=0):
@@ -69,8 +78,8 @@ im, d, c = page("shields", "SHIELDS")
 for r, w in ((205, 9), (190, 3)):
     d.arc((270 - r, 285 - r, 270 + r, 285 + r), 195, 345, fill=c, width=w)
     d.arc((270 - r, 285 - r, 270 + r, 285 + r), 15, 165, fill=tuple(v // 3 for v in c), width=w)
-paste(im, ship("eradicator", c, 270), 270, 290)
-bars(d, c, 520, 90, [("FRONT", .92), ("REAR", .35), ("FLUX", .58), ("VENTS", .7), ("ARC 150", .5)])
+paste(im, ship(OWN, c, 270), 270, 290)
+bars(d, c, 520, 90, [("FRONT", .92), ("REAR", .35), ("FLUX", .58), ("VENTS", .7), ("ARC 180" if a.side == "aurora" else "ARC 150", .5)])
 save(im, "shields_0")
 im, d, c = page("shields", "FLUX")
 x = np.linspace(20, W - 20, 90)
@@ -81,13 +90,13 @@ save(im, "shields_1")
 
 # weapons: target and groups
 im, d, c = page("weapons", "WEAPONS")
-paste(im, ship("aurora", c, 330, 32), 250, 290)
+paste(im, ship(ENEMY, c, 330, 32), 250, 290)
 for r in (110, 185):
     d.ellipse((250 - r, 290 - r, 250 + r, 290 + r), outline=c, width=5)
 for q in range(4):
     x, y = math.cos(q * math.pi / 2), math.sin(q * math.pi / 2)
     d.line((250 + 150 * x, 290 + 150 * y, 250 + 215 * x, 290 + 215 * y), fill=c, width=8)
-bars(d, c, 505, 90, [("MAULER", 1.0), ("HVD", .8), ("RAILGUN", .65), ("REAPER", 1.0), ("RANGE", .42)], 210)
+bars(d, c, 505, 90, GUNS, 210)
 save(im, "weapons_0")
 im, d, c = page("weapons", "LOCK")
 for i in range(3):
@@ -103,7 +112,7 @@ for k, v in ((0, .84), (1, .79)):
     d.rounded_rectangle((x0, 90, x0 + 105, 470), 40, outline=c, width=6)
     for i in range(10):
         on = i / 10 < v
-        d.rectangle((x0 + 20, 430 - i * 33, x0 + 85, 452 - i * 33), fill=(255, 70, 40) if on and i > 7 else c if on else None, outline=c, width=2)
+        d.rectangle((x0 + 20, 430 - i * 33, x0 + 85, 452 - i * 33), fill=HOT if on and i > 7 else c if on else None, outline=c, width=2)
 for i, (t, v) in enumerate((("THRUST", .8), ("HEAT", .6))):
     cx, cy, r = 530, 175 + i * 195, 78
     d.arc((cx - r, cy - r, cx + r, cy + r), 150, 390, fill=c, width=10)
@@ -114,14 +123,14 @@ save(im, "engines_0")
 im, d, c = page("engines", "REACTOR")
 for i in range(14):
     h = 340 * (.35 + .6 * abs(math.sin(i * .7)))
-    d.rectangle((40 + i * 50, 480 - h, 76 + i * 50, 480), fill=c if i % 5 else (255, 70, 40))
+    d.rectangle((40 + i * 50, 480 - h, 76 + i * 50, 480), fill=c if i % 5 else HOT)
 save(im, "engines_1")
 
 # helm: course
 im, d, c = page("helm", "HELM")
 for r in (70, 140, 210):
     d.ellipse((290 - r, 290 - r, 290 + r, 290 + r), outline=tuple(v // 2 for v in c), width=4)
-paste(im, ship("eradicator", c, 110, -35), 290, 290)
+paste(im, ship(OWN, c, 110, -35), 290, 290)
 pts = [(290 + t * 330, 290 - 190 * math.sin(t * 1.5)) for t in np.linspace(.15, 1, 14)]
 for q in pts:
     d.ellipse((q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6), fill=c)
@@ -136,15 +145,15 @@ save(im, "helm_1")
 
 # tactical table, seen from above (square)
 c = COL["tactical"]
-im = Image.new("RGB", (1024, 1024), (46, 24, 6))
+im = Image.new("RGB", (1024, 1024), TABLE)
 d = ImageDraw.Draw(im)
 for r in (170, 320, 470):
     d.ellipse((512 - r, 512 - r, 512 + r, 512 + r), outline=c, width=7)
 for q in range(12):
     x, y = math.cos(q * math.pi / 6), math.sin(q * math.pi / 6)
     d.line((512 + 170 * x, 512 + 170 * y, 512 + 470 * x, 512 + 470 * y), fill=tuple(v // 2 for v in c), width=4)
-for name, h, turn, x, y, col in (("eradicator", 190, 0, 512, 512, c), ("aurora", 230, 200, 690, 215, (255, 84, 50))):
+for name, h, turn, x, y, col in ((OWN, 190, 0, 512, 512, c), (ENEMY, 230, 200, 690, 215, ALERT)):
     paste(im, ship(name, col, h, turn), x, y)
-d.line((512, 400, 655, 300), fill=(255, 84, 50), width=6)
+d.line((512, 400, 655, 300), fill=ALERT, width=6)
 im.save(f"{a.outdir}/tactical.png")
 print("QA", sorted(os.listdir(a.outdir)))

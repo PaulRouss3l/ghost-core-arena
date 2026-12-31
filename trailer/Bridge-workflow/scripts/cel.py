@@ -10,6 +10,11 @@ from mathutils import Matrix, Vector
 D, V, pi, rnd = bpy.data, Vector, math.pi, random.Random(11)
 
 
+# shadow to light, (start, multiplier). A scene can replace the list before it makes its materials.
+TONES = [(0, (.30, .17, .27)), (.035, (.56, .40, .42)), (.15, (.95, .82, .76)), (.55, (1.5, 1.32, 1.15))]
+WOBBLE = [1.5, .25]                                     # hand-drawn border between two tones: noise factor, offset
+
+
 # ------------------------------------------------------------------ materials
 class N:
     def __init__(self, m):
@@ -67,12 +72,12 @@ class N:
         wob = self.n.new("ShaderNodeMath")              # hand-drawn border between two tones
         wob.operation = "MULTIPLY_ADD"
         self.l.new(self.noise(2.6, 4), wob.inputs[0])
-        wob.inputs[1].default_value, wob.inputs[2].default_value = 1.5, .25
+        wob.inputs[1].default_value, wob.inputs[2].default_value = WOBBLE
         lum = self.n.new("ShaderNodeMath")
         lum.operation = "MULTIPLY"
         self.l.new(hsv.outputs[2], lum.inputs[0])
         self.l.new(wob.outputs[0], lum.inputs[1])
-        tone = self.ramp(lum.outputs[0], [(0, (.30, .17, .27)), (.035, (.56, .40, .42)), (.15, (.95, .82, .76)), (.55, (1.5, 1.32, 1.15))])
+        tone = self.ramp(lum.outputs[0], TONES)
         return self.mix("MULTIPLY", tone, back.outputs[0])
 
     def out(self, colour, ink=True):

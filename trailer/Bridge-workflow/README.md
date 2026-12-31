@@ -36,6 +36,7 @@ Output: `output/step2/2b_bridge/bridge.blend`, overwritten on each run: save GUI
 - Who wears what: `--suit` (chosen: `engines`, the yellow/orange one, for the four stations) and `--captain-suit`
   (chosen: `original`; `captain` = navy armour with the red crest). `--suit own`: one armour per station.
 - `scripts/cel.py`: cel materials, outlines, mesh and bone helpers shared by 2a and 2b.
+- These scripts also serve `../Aurora-bridge-workflow` (`--side aurora` in the screens, `--set hightech` in the crew, `TONES` and `WOBBLE` in `cel.py`). The defaults are this bridge.
 - Window: `nebula_s1.png` of the Eradicator scene. Ceiling in its own collection, hidden in the `plan` view.
 - Cameras: `Cam_wide`, `Cam_captain`, `Cam_weapons`, `Cam_front`, `Cam_plan`.
 

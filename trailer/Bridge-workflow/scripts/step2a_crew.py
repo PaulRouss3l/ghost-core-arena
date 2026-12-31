@@ -20,6 +20,7 @@ from cel import Mesh, N, aim, glow, outlines, paint  # noqa: E402
 p = argparse.ArgumentParser()
 p.add_argument("--soldier", default="../Hangar-workflow/output/step6/hegemony/6b_scene/scene_toon.blend")
 p.add_argument("--output", default="output/step2/2a_crew/crew.blend")
+p.add_argument("--set", choices=("hegemony", "hightech"), default="hegemony", help="hightech: `pilot` and `commander` of the Aurora")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 D, sc, V, pi = bpy.data, bpy.context.scene, Vector, math.pi
@@ -36,6 +37,9 @@ ROLES = {
     "helm": ((108, 120, 82), (54, 62, 56), (142, 196, 84), (190, 245, 130), (196, 196, 170)),
     "original": None,                                    # texture of the hangar soldier as it is, no gear
 }
+if a.set == "hightech":
+    ROLES = {"pilot": ((206, 218, 230), (46, 58, 80), (64, 180, 235), (120, 225, 255), (224, 233, 241)),
+             "commander": ((66, 82, 118), (32, 38, 56), (206, 220, 234), (120, 225, 255), (224, 233, 241))}
 lin = lambda c: tuple((v / 255 / 12.92) if v < 11 else ((v / 255 + .055) / 1.055) ** 2.4 for v in c)
 
 with D.libraries.load(os.path.abspath(a.soldier)) as (src, dst):
@@ -161,6 +165,20 @@ def gear(role, part):
             chest.cyl((s * .135, .176, .60), (s * .135, .200, .60), .026, GOLD, n=16)
         for i in range(3):
             chest.box((-.075, .196, .555 - i * .026), (.075, .02, .014), GOLD, bevel=.003)
+    if role in ("pilot", "commander"):                   # smooth headset, light on the chest
+        for s in (-1, 1):
+            head.cyl((s * .098, HEAD[0] - .01, HEAD[1]), (s * .128, HEAD[0] - .01, HEAD[1]), .050, plate, n=24, bevel=.010)
+            head.cyl((s * .127, HEAD[0] - .01, HEAD[1]), (s * .132, HEAD[0] - .01, HEAD[1]), .026, glowing, n=18)
+        arc(head, trim, .108, .118, 35, 200, 0, .016, HEAD)
+        chest.cyl((0, .185, .52), (0, .208, .52), .040, METAL, n=24, bevel=.006)
+        chest.cyl((0, .207, .52), (0, .213, .52), .027, glowing, n=20)
+    if role == "commander":                              # short cape
+        cloth = solid("cape", (52, 66, 104))
+        R = [(.115, .125, .668), (.19, .165, .664), (.265, .20, .630), (.315, .225, .555), (.335, .24, .455)]
+        shell(chest, cloth, R, 42, 318)
+        shell(chest, trim, [(.337, .242, .466), (.341, .246, .448)], 42, 318, thick=.018)
+        for s in (-1, 1):
+            chest.cyl((s * .135, .176, .60), (s * .135, .198, .60), .022, trim, n=16)
     if role == "shields":
         for s, h in ((-1, .30), (1, .22)):
             chest.box((s * .13, -.165, .625), (.07, .07, .10), plate)

@@ -260,8 +260,9 @@ output/step3/{faction}/
 └── orbit_frames/frame_NNNN.png  ← rendered frames
 ```
 
-The existing `scene_armor.blend` for hegemony has everything set up and can be re-rendered:
+Only the cel look is kept (user decision). The realistic scene and its videos were deleted, get the scene back from git when step 6 must be redone:
 ```bash
+git checkout ca019b1 -- output/step3/hegemony/scene_armor.blend
 $BLENDER --background output/step3/hegemony/scene_armor.blend \
   -s 1 -e 120 -a
 ```
@@ -397,14 +398,12 @@ trailer/Hangar-workflow/
 └── output/
     ├── step1/                      ← armored character model + textures
     ├── step2/                      ← hangar scenes + textures + skyboxes
-    ├── step3/{faction}/            ← scene_armor.blend, final realistic scene
-    ├── step5/                      ← encoded videos
     ├── step6/{faction}/            ← cel-shaded version: 6b_scene/scene_toon.blend + 2 videos
     └── step7/{faction}/            ← videos with sound, local only
 ```
 
 Frames and `6a_textures` are deleted once encoded (see `.gitignore`): rerun step 3 (about 8 min) or 6a + 6c (about 1 min).
-The step 3 frames of Hegemony are also in git at commit `06a6e67`. Textures are packed in `scene_armor.blend` and `scene_toon.blend`.
+The step 3 frames of Hegemony are also in git at commit `06a6e67`. `scene_armor.blend` and the realistic videos are in git at commit `ca019b1`. Textures are packed in `scene_toon.blend`.
 Kept on purpose: `step1/` (Trellis, Mixamo and downloads are manual) and `step2/` (hangars of the 5 factions still to do, about 2 h of AI).
 
 Texture paths inside the `.blend` files are relative, so the folder can be renamed. `*_atlas.png` files

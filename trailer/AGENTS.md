@@ -14,8 +14,8 @@ The **trace** of every step is kept forever (README + scripts + settings), not i
 
 | Keep | Delete once the user has validated the final render |
 |---|---|
-| final videos (`.mp4`) | rendered frames, previews, QA renders |
-| final `.blend`, one per look (realistic, cel), textures packed inside | intermediate `.blend`, `.blend1`, meshes |
+| last final video of each shot (`.mp4`), cel only; the one without sound is the source of the one with sound | rendered frames, previews, QA renders |
+| final `.blend`, cel look only, textures packed inside (a realistic one stays only while the cel one is not made yet) | intermediate `.blend`, `.blend1`, meshes |
 | what a script cannot redo identically: chosen AI images, manual work (Trellis, Mixamo), downloads | rejected AI candidates, `.npz`, depth and height maps, textures already packed |
 | hand-made settings (`scripts/*.json`), `reference/` | |
 
