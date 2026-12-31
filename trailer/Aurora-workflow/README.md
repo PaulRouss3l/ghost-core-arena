@@ -128,5 +128,5 @@ printf '%s\n' front34,guns side34,above jet,jet_r,jet_top | xargs -P3 -I{} $BLEN
 |---|---|
 | Model | Validated (version D: first redraw, rounded edge, ceramic). Versioned: the chosen images of steps 2a and 4b, the rest is rebuilt from them |
 | Engines | Validated; flank jets included |
-| Weapons | Loadout validated, clean finish to validate: `aurora_round_ceramic.blend` is versioned after that |
+| Weapons | Validated. Final model, versioned: `output/step4/4g_armed/aurora_round_ceramic.blend` |
 | Scene, cel version, sound | To do |
