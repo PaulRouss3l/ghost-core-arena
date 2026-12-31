@@ -28,13 +28,15 @@ def add(name, data, rotation, location=(0, 0, 0)):
     return o
 
 
-for d, e in (((-.5, -1, 1), 3), ((1, -.3, .5), 1.5)):
+toon = sc.compositing_node_group is not None             # cel scene (step 5b): it has its own light and render settings
+for d, e in () if toon else (((-.5, -1, 1), 3), ((1, -.3, .5), 1.5)):
     sun = bpy.data.lights.new("sun", "SUN")
     sun.energy = e
     add("sun", sun, V(d).to_track_quat("Z", "Y"))
 cam = bpy.data.cameras.new("still")
 sc.camera = add("still", cam, V((0, 0, 1)).to_track_quat("Z", "Y"))
-sc.render.engine, sc.cycles.samples = "CYCLES", 48
+if not toon:
+    sc.render.engine, sc.cycles.samples = "CYCLES", 48
 prefs = bpy.context.preferences.addons["cycles"].preferences
 prefs.compute_device_type = "CUDA"
 prefs.get_devices()
@@ -42,7 +44,7 @@ for d in prefs.devices:
     d.use = d.type != "CPU"
 sc.cycles.device = "GPU"
 r = sc.render
-r.resolution_x, r.resolution_y, r.resolution_percentage = 1200, 700, 100
+r.resolution_x, r.resolution_y, r.resolution_percentage = (1920, 1080, 100) if toon else (1200, 700, 100)
 for name in view.split(","):
     loc, to, cam.lens = VIEWS[name]
     sc.camera.location, sc.camera.rotation_euler = loc, (V(to) - V(loc)).to_track_quat("-Z", "Y").to_euler()

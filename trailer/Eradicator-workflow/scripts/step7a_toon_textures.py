@@ -40,6 +40,7 @@ def flatten(bgr, colours, spatial, tone, passes, boost, clean, chroma):
 p = argparse.ArgumentParser()
 p.add_argument("--hull", default="output/step2_hd/2a_upscale/color_16x.png")
 p.add_argument("--sky", default="output/step4/4a_skybox/nebula_4k.png")
+p.add_argument("--no-sky", action="store_true")
 p.add_argument("--outdir", default="output/step7/7a_textures")
 p.add_argument("--colours", type=int, default=13, help="hull palette size")
 p.add_argument("--sky-colours", type=int, default=14)
@@ -59,6 +60,9 @@ if a.weapons:
 
 hull = flatten(cv2.imread(a.hull), a.colours, 9, 28, 3, 1.35, 2.5, 2.0)
 cv2.imwrite(f"{a.outdir}/hull_toon.png", hull)
+print("QA colours hull:", len(np.unique(hull.reshape(-1, 3), axis=0)))
+if a.no_sky:
+    raise SystemExit
 
 sky = cv2.imread(a.sky)
 w = sky.shape[1]
@@ -66,4 +70,3 @@ wrap = np.concatenate([sky[:, -256:], sky, sky[:, :256]], 1)      # keep the sea
 wrap = cv2.GaussianBlur(wrap, (0, 0), 7)
 sky = flatten(wrap, a.sky_colours, 9, 12, 1, 1.3, 7, 3.0)[:, 256:256 + w]
 cv2.imwrite(f"{a.outdir}/nebula_toon.png", cv2.GaussianBlur(sky, (0, 0), 0.8))
-print("QA colours hull:", len(np.unique(hull.reshape(-1, 3), axis=0)))

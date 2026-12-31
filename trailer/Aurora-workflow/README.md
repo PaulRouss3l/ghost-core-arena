@@ -122,11 +122,28 @@ printf '%s\n' front34,guns side34,above jet,jet_r,jet_top | xargs -P3 -I{} $BLEN
 - Burst PD Laser: 4f also adds the emitter (barrel + blue lens) where the beam starts.
 - One empty per slot (`WS 007`...): rotate it around Z to aim a turret.
 
+## Step 5 — Cel-shaded version — `AUTO` (1 min)
+
+```bash
+$PY scripts/step5a_ceramic.py                                                    # ceramic finish baked in the texture + mask of the windows
+$PY $E/step7a_toon_textures.py --hull output/step5/5a_textures/hull_ceramic.png --no-sky --outdir output/step5/5a_textures       # 13 flat colours
+$PY $E/step7a_toon_textures.py --weapons output/step4/4d_parts --outdir output/step5/5a_textures
+$BLENDER --background output/step4/4g_armed/aurora_round_ceramic.blend --python-exit-code 1 --python scripts/step5b_toon.py
+$BLENDER --background output/step5/5b_toon/aurora_toon.blend --python-exit-code 1 --python scripts/step3b_stills.py -- front34,side34,ship,close,guns output/step5/5c_stills
+for i in 0 1 2; do $BLENDER --background output/step5/5b_toon/aurora_toon.blend --python-exit-code 1 --python scripts/step5c_orbit.py -- output/step5/5c_orbit/frames $i 3 & done; wait
+```
+
+- Only the cel look is kept. To redo 5b without steps 2 to 4: `git checkout 5de7433 -- output/step4/4g_armed/aurora_round_ceramic.blend`.
+- Same light steps and outlines as the Eradicator (`step7b_toon_scene.py`); sky and lights are taken from its cel scene, so both ships match.
+- Flames: 3 nested layers per nozzle, a new drawing every 2 frames. `--mode jets` green (chosen), `cruise` blue; `--length`.
+- Windows: blue pixels with red / blue below 0.35 (windows 0.0 to 0.2, armour above 0.5). A mask on the blue alone also took the lit armour.
+
 ## Status
 
 | Step | Status |
 |---|---|
 | Model | Validated (version D: first redraw, rounded edge, ceramic). Versioned: the chosen images of steps 2a and 4b, the rest is rebuilt from them |
 | Engines | Validated; flank jets included |
-| Weapons | Validated. Final model, versioned: `output/step4/4g_armed/aurora_round_ceramic.blend` |
-| Scene, cel version, sound | To do |
+| Weapons | Validated. The realistic `output/step4/4g_armed/aurora_round_ceramic.blend`, input of step 5b, is in git at commit `5de7433` |
+| Cel version | Validated. Final model, versioned: `output/step5/5b_toon/aurora_toon.blend` |
+| Scene, camera, sound | To do |
