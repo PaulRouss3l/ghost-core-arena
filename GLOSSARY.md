@@ -9,8 +9,9 @@ One attempt in the Arena. Starts with an empty fleet: the player picks a faction
 random Uncommon starting ship from it. A Run is a sequence of Cycles.
 _Avoid_: game, match, session
 
-**Cycle** _(name under review: clashes with the campaign calendar's "cycle", a year)_
-The Run's unit of time: one Shop visit followed by one fight.
+**Cycle**
+The Run's unit of time: one Shop visit followed by one fight. Players see "Run Cycle N", because the
+campaign calendar also has cycles (years).
 _Avoid_: turn, round
 
 **Shop**
@@ -37,7 +38,7 @@ _Avoid_: shop level, tavern tier
 
 **Star Level**
 A ship's Merge rank: ★1 base ship, ★2 from three ★1 (carries a level-2 officer), ★3 from three ★2
-(carries a level-5 officer).
+(carries a new level-5 officer).
 _Avoid_: rank, tier, grade
 
 **Rarity**

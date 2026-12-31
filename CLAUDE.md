@@ -4,7 +4,7 @@ Context router for AI sessions. Keep this file lean; detail lives in `docs/`.
 
 ## What this is
 
-A **Starsector 0.98a** mod. **Java only** (no Kotlin). Concept: TBD (see `docs/DESIGN.md`).
+A **Starsector 0.98a** mod: an asynchronous PvP autobattler inside the campaign (see `docs/DESIGN.md`).
 Domain terms: `GLOSSARY.md`.
 
 ## Build / run
