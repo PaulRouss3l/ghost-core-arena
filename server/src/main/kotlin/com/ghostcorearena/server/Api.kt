@@ -83,7 +83,10 @@ class Arena(
                         call.answer { send(runs.attempt(player(call), call.run(), call.cycle(), call.body<StartRequest>().attempt)) }
                     }
                     post("/result") {
-                        call.answer { send(runs.result(player(call), call.run(), call.cycle(), call.body<ResultRequest>().won)) }
+                        call.answer {
+                            val result = call.body<ResultRequest>()
+                            send(runs.result(player(call), call.run(), call.cycle(), result.won, result.bot))
+                        }
                     }
                     post("/report") {
                         call.answer {

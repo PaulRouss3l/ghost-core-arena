@@ -3,7 +3,7 @@
   "name": "Ghost Core Arena",
   "author": "Ubik",
   "utility": false,
-  "version": { "major": "0", "minor": "0", "patch": "1" },
+  "version": { "major": "0", "minor": "1", "patch": "0" },
   "description": "Ghost Core Arena. Work in progress.",
   "gameVersion": "0.98a-RC8",
   "jars": [ "jars/GhostCoreArena.jar" ],

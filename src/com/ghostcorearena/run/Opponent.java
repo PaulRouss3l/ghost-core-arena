@@ -15,4 +15,12 @@ public final class Opponent implements Serializable {
     public ArrayList<RunShip> ships = new ArrayList<>();
     /** Uid of the flagship. */
     public int flagship;
+    /** A Ghost Fleet, not a Bot Fleet. */
+    public boolean ghost;
+    /** Its owner's Rating when it was recorded. */
+    public int rating;
+    /** The server knows about this fight, and counts its attempts. */
+    public boolean registered;
+    /** The player reported the owner's name. */
+    public boolean reported;
 }

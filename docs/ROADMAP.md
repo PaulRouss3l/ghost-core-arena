@@ -7,8 +7,8 @@ smoke-test list for the human tester. Design: `DESIGN.md`. Terms: `GLOSSARY.md`.
 
 Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ verified in game.
 
-**Current target: S6.** S3 and S4 wait for their in-game test (`SMOKE_TEST.md`). S1 is covered by
-`./test.sh`.
+**Current target: the in-game tests of S3, S4 and S6** (`SMOKE_TEST.md`), then S7's last item and S8. S1 is covered
+by `./test.sh`.
 
 ## S0 — Scaffold
 
@@ -48,8 +48,9 @@ Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ veri
 
 ## S6 — Online play
 
-- ⬜ Consent, name, token, rulesets, upload, opponents, results, network messages.
-- ⬜ Ghost Earnings, Ladder screen, name reports.
+- 🟡 Consent, name, token, rulesets, upload, opponents, results, network messages. The network code is covered by
+  `./test.sh --online`, against a real server.
+- 🟡 Ghost Earnings, Ladder screen, name reports.
 
 ## S7 — Shared station
 
@@ -62,5 +63,6 @@ Done early, before S3, except the parts marked ⬜.
 
 ## S8 — v0.1 release
 
+- ⬜ Deploy the server again before the first online release: S6 added `bot` to the fight results.
 - ⬜ Balance pass from playtests; privacy note; full smoke test with popular mods.
 - ⬜ Manual check of the forum rules; Nexus staff approval before publishing there.

@@ -100,6 +100,10 @@ public final class ShipPool {
         return new ArrayList<>(byId.keySet());
     }
 
+    public List<PoolShip> ships() {
+        return new ArrayList<>(byId.values());
+    }
+
     /** The ship for this hull, or null when the hull is not in the pool. */
     public PoolShip get(String hullId) {
         return byId.get(hullId);

@@ -3,6 +3,7 @@ package com.ghostcorearena.run;
 import java.io.Serializable;
 import java.util.ArrayList;
 
+import com.ghostcorearena.rules.PoolShip;
 import com.ghostcorearena.rules.ShopRules;
 import com.ghostcorearena.rules.ShopState;
 
@@ -18,11 +19,15 @@ public final class ArenaRun implements Serializable {
     public long randomState;
     /** The numbers this Run started with. */
     public ShopRules rules;
-    /** Hull ids of the Run Pool, the only ones this Run's Shop sells. */
-    public ArrayList<String> pool;
+    /** The Run Pool, the only hulls this Run's Shop sells, as they were rated when it started. */
+    public ArrayList<PoolShip> hulls;
     public ShopState shop;
     /** Set once the fleet is locked, until the fight is over. */
     public Opponent opponent;
     /** The player went on after the 10th win. */
     public boolean endless;
+    /** The server's id for this Run, or null when it is against bots only. */
+    public String serverId;
+    /** The server counts this Run for the Rating. */
+    public boolean rated;
 }

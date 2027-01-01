@@ -25,7 +25,7 @@ JSON, under `/v1`. Messages are in `Messages.kt`. Headers: `X-GCA-Version` (alwa
 | `POST /runs` | Starts a Run with the Run Pool the game drew |
 | `POST /runs/{id}/cycles/{n}/fleet` | Checks and records the fleet, returns the opponent. No `ghost`: the game builds a Bot Fleet |
 | `POST /runs/{id}/cycles/{n}/start` | Counts an attempt; the third one loses the fight |
-| `POST /runs/{id}/cycles/{n}/result` | The first one is final. Without a fleet before, it counts as a bot fight |
+| `POST /runs/{id}/cycles/{n}/result` | The first one is final. Without a fleet before, or with `bot`, it counts as a bot fight |
 | `POST /runs/{id}/cycles/{n}/report` | Reports the opponent's name |
 | `POST /runs/{id}/end` | Gives up, or stops after the 10th win |
 | `GET /ladder` | Top 100 and the player's own rank |

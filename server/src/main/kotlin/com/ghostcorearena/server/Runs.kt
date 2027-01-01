@@ -129,7 +129,7 @@ class Runs(
     }
 
     /** The first result received is final; a later one gets that answer back. */
-    fun result(player: Player, runId: String, cycle: Int, won: Boolean): FightReply = db.tx {
+    fun result(player: Player, runId: String, cycle: Int, won: Boolean, bot: Boolean = false): FightReply = db.tx {
         val run = mine(player, runId)
         var fight = fight(run, cycle)
         if (fight?.won == null) {
@@ -137,6 +137,10 @@ class Runs(
             if (fight == null) {
                 checkNext(run, cycle)
                 db.exec("INSERT INTO fights (run_id, cycle) VALUES (?, ?)", run.id, cycle)
+                fight = fight(run, cycle)!!
+            } else if (bot && fight.ghostPlayer != null) {
+                // That player's fleet was never fought: no Rating, and no Ghost Earnings for them.
+                db.exec("UPDATE fights SET ghost_id = NULL, ghost_player = NULL, ghost_rating = NULL WHERE run_id = ? AND cycle = ?", run.id, cycle)
                 fight = fight(run, cycle)!!
             }
             decide(run, fight, won)

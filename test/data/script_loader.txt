@@ -1,0 +1,31 @@
+# What the game's script loader refuses to mods, by the start of the name, and its exceptions (+).
+# Read from the bytecode of com.fs.starfarer.loading.scripts.new, 0.98a-RC8.
+-java.io
+-java.nio.file.File
+-javax.script
+-java.util.prefs
+-java.lang.reflect
+-sun.reflect.misc.MethodUtil
++java.io.BufferedInputStream
++java.io.BufferedReader
++java.io.FilterInputStream
++java.io.InputStreamReader
++java.io.Reader
++java.io.Serializable
++java.io.InvalidClassException
++java.io.ObjectStreamException
++java.io.InputStream
++java.io.IOException
++java.io.PrintStream
++java.io.PrintWriter
++java.io.ByteArrayInputStream
++java.io.FilterOutputStream
++java.io.OutputStream
++java.io.Closeable
++java.io.Flushable
++java.io.StringReader
++java.io.FileReader
++java.lang.reflect.AnnotatedElement
++java.lang.reflect.InvocationTargetException
++java.lang.reflect.Type
++java.lang.reflect.GenericDeclaration

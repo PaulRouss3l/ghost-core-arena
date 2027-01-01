@@ -11,10 +11,10 @@ import java.util.Map;
 import java.util.Set;
 
 /** The vanilla hulls, read from test/data. */
-final class Vanilla {
-    static final List<HullFacts> HULLS = load();
-    static final ShipPool POOL = ShipPool.build(HULLS, Map.of());
-    static final List<String> SKILLS = List.of("helmsmanship", "combat_endurance", "impact_mitigation",
+public final class Vanilla {
+    public static final List<HullFacts> HULLS = load();
+    public static final ShipPool POOL = ShipPool.build(HULLS, Map.of());
+    public static final List<String> SKILLS = List.of("helmsmanship", "combat_endurance", "impact_mitigation",
             "damage_control", "target_analysis", "point_defense", "gunnery_implants");
 
     private Vanilla() {}

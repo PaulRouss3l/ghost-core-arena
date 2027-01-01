@@ -93,7 +93,8 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 - **Ghost Fleet**: recorded when leaving the Shop. Same mod-set fingerprint, same Cycle, never yourself,
   never the same player twice in a Run. Rating window ±100, ±200, ±400, then none; random among the 20
   most recent.
-- **Fingerprint**: sha256 of game version + sorted `id@version`, ignoring utility mods.
+- **Fingerprint**: sha256 of game version + sorted `id@version`, ignoring utility mods and this mod itself, whose
+  updates would otherwise split the players. The server sets the oldest version allowed.
 - **Bot Fleet** when nobody fits: a simulated player shops Cycle by Cycle under the real rules, so its
   fleet always respects the budget. The game always builds it, online or not.
 - The opponent is fixed per Run and Cycle. The first result received is final. An interrupted fight may
@@ -147,8 +148,12 @@ opponent, unrated fight, result waiting, connection back.
 - **Calls**: `POST /players`, `GET|PATCH|DELETE /players/me`, `GET /players/me/earnings`, `POST /rulesets`,
   `POST /runs`, `POST /runs/{id}/cycles/{n}/fleet|start|result|report`, `POST /runs/{id}/end`, `GET /ladder`.
   All under `/v1`; details in `../server/README.md`.
-- **Unreachable mid-Run**: known opponent, fight on and send the result later; else a bot. The Run always
-  continues.
+- **Unreachable mid-Run**: known opponent, fight on and send the result later; else the player tries again or
+  fights a bot. The Run always continues. Results wait in the save, in order, and go by themselves. If the server had
+  drawn a ghost that the game never heard of, the result says a bot was fought and the ghost does not count.
+- **Unreachable when a Run starts**: try again, or play the whole Run against bots only.
+- **Older save**: the server already has the result of a fight, so the game applies it instead of fighting again.
+- **Run closed by the server** (idle, or player deleted): it goes on against bots only, unrated.
 - **Checks**: Run Pool (right size per Rarity, fixed at the start), DP Limit, reachable Tier, officers matching Star Levels, fleet
   value within the Fragments earned. Variants are never sent, so they cannot be faked. A refused fleet is not stored, its Run is unrated, the player is
   flagged. No automatic ban. Fight results cannot be proven.
@@ -159,7 +164,8 @@ opponent, unrated fight, result waiting, connection back.
 ## Packages (planned)
 
 `com.ghostcorearena`: `run` (Run state), `ui` (panel, menus), `combat` (fleet swap, battle setup), `station`,
-`net` (client, queue to the game thread), `reward`, `util`. The shared module is the `rules` package: Shop,
+`net` (client and message queue, no game API), `online` (account, mod set, online play for the current save), `reward`,
+`util`. The shared module is the `rules` package: Shop,
 Rarity, Merge, budget check and bots, with no game API. The server compiles the same sources.
 
 ## After v0.1

@@ -155,4 +155,5 @@ data class FightReply(
 /** [attempt] is a random id made for each attempt, so that sending the same one twice counts once. */
 @Serializable data class StartRequest(val attempt: String)
 
-@Serializable data class ResultRequest(val won: Boolean)
+/** [bot]: the game fought a Bot Fleet, maybe because it never got the answer with the opponent drawn here. */
+@Serializable data class ResultRequest(val won: Boolean, val bot: Boolean = false)

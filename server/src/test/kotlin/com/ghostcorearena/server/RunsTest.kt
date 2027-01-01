@@ -97,6 +97,21 @@ class RunsTest {
     }
 
     @Test
+    fun `a bot fought in the place of a ghost does not count for anyone`() = test {
+        val owner = player("Owner")
+        Game(owner).send()
+        val game = Game(player("Mia"))
+        assertNotNull(game.send().ghost)
+        val reply = arena.runs.result(game.player, game.id, 1, false, bot = true)
+        assertEquals(false, reply.won)
+        assertNull(reply.ghost)
+        assertEquals(0, arena.players.earnings(owner.id).total)
+        repeat(2) { game.play(false) }
+        // Only bots at the next Cycles: nobody else sent a fleet for them.
+        assertEquals(1000.0, again(game.player).rating)
+    }
+
+    @Test
     fun `a fight can be started twice, then it is lost`() = test {
         val game = Game(player("Mia"))
         game.send()

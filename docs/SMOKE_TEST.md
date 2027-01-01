@@ -48,6 +48,28 @@ Before the first fight, note the real fleet: ships, combat readiness, credits, o
 4. A faction contact takes it with the other AI cores. The colony screens do not offer it for an industry or as
    an administrator, or at least do not break.
 
+## S6 — online play
+
+Use a local server (`DEVELOPMENT.md`, "Online play on a local server"). Two accounts are needed to meet a Ghost Fleet.
+
+1. First visit: the Arena asks before anything is sent. "Play against bots only" works as before, and "Play online"
+   in the menu asks again.
+2. Play online: the name field has the character's name. A name like "x" is refused with a reason.
+3. Begin a Run. The Shop's header says "Online, rated". "Fight" finds a Bot Fleet and says why.
+4. As the second player, begin a Run and fight at the same Run Cycle: the opponent is the first player's Ghost Fleet,
+   with their name and Rating, the same ships and officers. "Report this name" works once.
+5. Lose that fight. As the first player, move `gca_local_account.json.data` back: the next visit on another day (or
+   after removing `earnings` and `earningsDay` from that file) pays 500 credits and names the second player. Save, load, visit
+   again: nothing more is paid.
+6. Save before "Fight", fight, then load: "Fight" says the result is already known and goes to the next Run Cycle.
+7. Start a fight and kill the game, twice. The third "Engage" counts as a defeat.
+8. Stop the server, then: "Begin a Run", "Fight" and "Engage" each say the server cannot be reached, never freeze the
+   game, and let the Run go on. Start the server again: the results go by themselves within a few minutes, with a message.
+9. End a Run with at least one Ghost Fleet fought: the new Rating is shown. "See the Ladder" lists both players, and
+   scrolls. Escape closes it.
+10. "Your online profile": change the name, then delete everything. The Run goes on against bots only.
+11. The log never has `SecurityException` nor `was not handled`, and never shows the token.
+
 ## S7 — shared station, with Slay the Sector 0.5.5 or later
 
 1. Load a save that already has our own station. It is gone, a message says the Arena moved into the Descent
