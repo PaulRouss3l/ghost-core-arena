@@ -1,7 +1,9 @@
 package com.ghostcorearena.combat;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 import com.fs.starfarer.api.Global;
@@ -20,6 +22,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
 import com.fs.starfarer.api.loading.VariantSource;
+import com.ghostcorearena.net.FightStats;
 import com.ghostcorearena.rules.Officer;
 import com.ghostcorearena.rules.RunShip;
 import com.ghostcorearena.rules.ShipPool;
@@ -34,6 +37,7 @@ import com.ghostcorearena.util.GCALog;
 public final class ArenaFight {
     private final ArenaRun run;
     private final CampaignFleetAPI enemy;
+    private final Map<FleetMemberAPI, FightStats.Ship> enemyShips = new LinkedHashMap<>();
     private FightReferee referee;
 
     public ArenaFight(ArenaRun run) {
@@ -43,7 +47,8 @@ public final class ArenaFight {
         // The opponent's mod may have been removed; it only changes the names and portraits.
         String factionId = faction == null ? Factions.INDEPENDENT : o.factionId;
         PersonAPI commander = Global.getSector().getFaction(factionId).createRandomPerson();
-        enemy = build(factionId, o.name, o.ships, o.flagship, commander, false, GameHulls::variant);
+        enemy = build(factionId, o.name, o.ships, o.flagship, commander, false, GameHulls::variant,
+                enemyShips);
         // Now, not at the start of the battle: the player sees this fleet first.
         makeReady(enemy);
     }
@@ -57,8 +62,9 @@ public final class ArenaFight {
         PersonAPI player = Global.getSector().getPlayerPerson();
         List<RunShip> ships = RunManager.shop(run).active();
         ShipPool pool = RunManager.pool(run);
+        Map<FleetMemberAPI, FightStats.Ship> ownShips = new LinkedHashMap<>();
         CampaignFleetAPI own = build(Factions.PLAYER, "Run Fleet", ships, run.shop.flagship, player, true,
-                id -> pool.get(id).variantId);
+                id -> pool.get(id).variantId, ownShips);
         for (String id : Global.getSector().getCharacterData().getAbilities()) own.addAbility(id);
 
         Officer lent = null;
@@ -68,7 +74,7 @@ public final class ArenaFight {
         enemy.setLocation(own.getLocation().x, own.getLocation().y);
         makeReady(own);
 
-        referee = new FightReferee(own, enemy);
+        referee = new FightReferee(ownShips, enemyShips);
         enemy.getMemoryWithoutUpdate().set(GCAConstants.MEM_FIGHT, this);
         BattleCreationContext context = new BattleCreationContext(own, FleetGoal.ATTACK, enemy, FleetGoal.ATTACK);
         context.setPlayerCommandPoints((int) own.getCommanderStats().getCommandPoints().getModifiedValue());
@@ -82,12 +88,12 @@ public final class ArenaFight {
         return referee;
     }
 
-    /** Gives the real fleet back and returns true if the player won. */
-    public boolean finish(EngagementResultAPI result) {
+    /** Gives the real fleet back and says how the fight ended. */
+    public FightOutcome finish(EngagementResultAPI result) {
         cancel();
         boolean won = referee.playerWon(result.didPlayerWin());
         GCALog.info("Fight " + (won ? "won" : "lost") + ", " + referee.summary());
-        return won;
+        return referee.outcome(won, run.opponent.name);
     }
 
     /** Gives the real fleet back. */
@@ -101,9 +107,11 @@ public final class ArenaFight {
         return referee.summary();
     }
 
+    /** @param records gets an empty record for each ship, in order */
     private static CampaignFleetAPI build(String factionId, String name, List<RunShip> ships, int flagship,
                                           PersonAPI commander, boolean playerSide,
-                                          Function<String, String> variantOf) {
+                                          Function<String, String> variantOf,
+                                          Map<FleetMemberAPI, FightStats.Ship> records) {
         CampaignFleetAPI fleet = FleetFactoryV3.createEmptyFleet(factionId, null, null);
         // It stores the null type, which other mods fail to read.
         fleet.getMemoryWithoutUpdate().unset(MemFlags.MEMORY_KEY_FLEET_TYPE);
@@ -113,8 +121,10 @@ public final class ArenaFight {
         for (RunShip s : ships) {
             ShipVariantAPI variant = Global.getSettings().getVariant(variantOf.apply(s.hullId)).clone();
             variant.setSource(VariantSource.REFIT);
+            if (s.stars > 1) variant.addPermaMod(StarHullMod.id(s.stars));
             FleetMemberAPI m = Global.getFactory().createFleetMember(FleetMemberType.SHIP, variant);
             fleet.getFleetData().addFleetMember(m);
+            records.put(m, record(s, m));
             m.setShipName(fleet.getFleetData().pickShipName(m, null));
             boolean isFlagship = s.uid == flagship;
             if (isFlagship && (playerSide || s.officer == null)) {
@@ -129,6 +139,14 @@ public final class ArenaFight {
             m.setPersonalityOverride(s.officer == null ? Personalities.STEADY : s.officer.personality);
         }
         return fleet;
+    }
+
+    private static FightStats.Ship record(RunShip s, FleetMemberAPI m) {
+        FightStats.Ship r = new FightStats.Ship();
+        r.hullId = s.hullId;
+        r.stars = s.stars;
+        r.hitpoints = m.getHullSpec().getHitpoints();
+        return r;
     }
 
     private static PersonAPI officer(FactionAPI faction, Officer o) {

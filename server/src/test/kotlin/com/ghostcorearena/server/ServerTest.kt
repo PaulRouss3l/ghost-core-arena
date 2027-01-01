@@ -197,6 +197,65 @@ class ServerTest {
     }
 
     @Test
+    fun `damage is kept for the balance, without who did it`() = test {
+        val mia = Game(player("Mia"))
+        mia.play(true)
+        val ships = mia.stats(true).player.size
+        assertEquals(ships, db.count("SELECT sum(ships) FROM damage WHERE side = 'PLAYER_VS_BOT'"))
+        assertEquals(700 * ships, db.count("SELECT sum(dealt_shield) FROM damage"))
+        assertEquals(1, db.count("SELECT count(*) FROM fights WHERE stats IS NOT NULL"))
+        Game(player("Zoe")).play(true)
+        assertEquals(ships, db.count("SELECT sum(lost) FROM damage WHERE side = 'GHOST_VS_PLAYER'"))
+        arena.players.delete(mia.player.id)
+        assertEquals(700 * ships, db.count("SELECT sum(dealt_shield) FROM damage WHERE side = 'PLAYER_VS_BOT'"))
+
+        val out = mutableListOf<String>()
+        repeat(30) { Balance(db).damage(arena.rulesets.version, Balance.Side.PLAYER_VS_BOT, 1, 60, listOf(mia.stats(false).player.first().copy(hull = "seen"))) }
+        assertTrue(Admin(db, arena.players) { out += it }.run(listOf("balance")))
+        assertEquals(listOf("seen", "1", "30", "100.0%", "1000", "2900"), out.single { it.startsWith("seen ") }.split(Regex(" +")))
+    }
+
+    @Test
+    fun `odd wins are noted and stay out of the totals`() = test {
+        fun flagOf(change: (FightStats) -> FightStats?): String? {
+            db.exec("DELETE FROM flags")
+            val before = db.count("SELECT coalesce(sum(fights), 0) FROM tallies")
+            val game = Game(player("Player"))
+            game.send()
+            assertEquals(1, game.result(true, change(game.stats(true))).run.wins)
+            return db.one("SELECT reason FROM flags") { getString(1) }.also {
+                assertEquals(it != null, db.count("SELECT coalesce(sum(fights), 0) FROM tallies") == before)
+            }
+        }
+        fun FightStats.opponents(change: (ShipStats) -> ShipStats) = copy(opponent = opponent.map(change))
+        assertNull(flagOf { it })
+        assertTrue("NO_STATS" in flagOf { null }!!)
+        assertTrue("BAD_STATS" in flagOf { it.copy(seconds = -1) }!!)
+        assertTrue("OTHER_SHIPS" in flagOf { it.copy(player = it.player + it.player) }!!)
+        assertTrue("WON_WITHOUT_KILLS" in flagOf { s -> s.opponents { it.copy(lost = false) } }!!)
+        assertNull(flagOf { s -> s.opponents { it.copy(lost = false) }.copy(seconds = 600, timeUp = true) })
+        assertTrue("LOST_UNDAMAGED" in flagOf { s -> s.opponents { it.copy(taken = Damage(0, 0, 1, 0)) } }!!)
+        assertTrue("HUGE_HIT" in flagOf { s -> s.opponents { it.copy(hardestHit = 500_000) } }!!)
+
+        // A lost fight is no reason to suspect anyone.
+        db.exec("DELETE FROM flags")
+        val loser = Game(player("Loser"))
+        loser.send()
+        loser.result(false, null)
+        assertEquals(0, db.count("SELECT count(*) FROM flags"))
+    }
+
+    @Test
+    fun `a fleet beaten without a scratch is odd`() = test {
+        val game = Game(player("Mia"))
+        game.send()
+        val stats = game.stats(true)
+        val untouched = stats.copy(player = stats.player.map { it.copy(taken = Damage(0, 0, 0, 0)) })
+        assertEquals(setOf(FightCheck.Problem.UNTOUCHED), FightCheck.check(untouched, true, null, null))
+        assertEquals(emptySet(), FightCheck.check(untouched.copy(opponent = untouched.opponent.take(2)), true, null, null))
+    }
+
+    @Test
     fun `balance report`() = test {
         val version = arena.rulesets.version
         val balance = Balance(db)

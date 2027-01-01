@@ -4,7 +4,7 @@ import java.util.Locale
 import kotlin.math.sqrt
 
 /**
- * Anonymous totals for balancing: how often each hull, faction and Star Level wins. Kept when the fleets and the
+ * Anonymous totals for balancing: how often each hull, faction and Star Level wins, and the damage of each hull. Kept when the fleets and the
  * players behind them are deleted, so nothing here may ever point to a player.
  */
 class Balance(private val db: Db) {
@@ -23,6 +23,16 @@ class Balance(private val db: Db) {
         add(Kind.FACTION, faction)
         add(Kind.STARS, "${fleet.ships.maxOf { it.stars }}")
         fleet.ships.map { it.hull }.distinct().forEach { add(Kind.HULL, it) }
+    }
+
+    /** Adds what the ships of one fleet did in a fight. */
+    fun damage(version: String, side: Side, cycle: Int, seconds: Int, ships: List<ShipStats>) = db.tx {
+        for (s in ships) db.exec(
+            "INSERT INTO damage VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET ships = ships + 1, " +
+                DAMAGE_SUMS.joinToString { "$it = $it + excluded.$it" },
+            version, s.hull, s.stars, side.name, cycle.coerceAtMost(LAST_CYCLE), if (s.lost) 1 else 0, seconds,
+            s.dealt.shield, s.dealt.armor, s.dealt.hull, s.dealt.emp, s.taken.shield, s.taken.armor, s.taken.hull, s.taken.emp,
+        )
     }
 
     /** @param wanted a version of the numbers, or null for the newest */
@@ -45,7 +55,21 @@ class Balance(private val db: Db) {
         }
         for (kind in listOf(Kind.HULL, Kind.FACTION, Kind.STARS)) table(version!!, kind, out)
         out("\nEdge: wins above the average fleet of the same side and Cycle. * = more than chance alone explains.")
+        damageTable(version!!, out)
         true
+    }
+
+    private fun damageTable(version: String, out: (String) -> Unit) {
+        out(line("\n%-34s %5s %7s %6s %8s %8s", "DAMAGE", "Stars", "Ships", "Lost", "Dealt", "Took"))
+        val rows = db.rows(
+            "SELECT hull, stars, sum(ships) AS n, 100.0 * sum(lost) / sum(ships), " +
+                "1.0 * sum(dealt_shield + dealt_armor + dealt_hull) / sum(ships) AS dealt, " +
+                "1.0 * sum(taken_shield + taken_armor + taken_hull) / sum(ships) " +
+                "FROM damage WHERE version = ? GROUP BY hull, stars HAVING n >= $MIN_FLEETS ORDER BY dealt DESC, hull, stars",
+            version,
+        ) { line("%-34s %5d %7d %5.1f%% %8.0f %8.0f", getString(1), getInt(2), getInt(3), getDouble(4), getDouble(5), getDouble(6)) }
+        rows.forEach(out)
+        out(if (rows.isEmpty()) "Nothing seen in $MIN_FLEETS ships yet" else "Averages per ship and fight, without EMP.")
     }
 
     private fun table(version: String, kind: Kind, out: (String) -> Unit) {
@@ -73,5 +97,8 @@ class Balance(private val db: Db) {
     private companion object {
         const val LAST_CYCLE = 20
         const val MIN_FLEETS = 30
+        val DAMAGE_SUMS = listOf(
+            "lost", "seconds", "dealt_shield", "dealt_armor", "dealt_hull", "dealt_emp", "taken_shield", "taken_armor", "taken_hull", "taken_emp",
+        )
     }
 }

@@ -76,10 +76,12 @@ data class ShopNumbers(
     val dpLimit: List<Int>,
     val offers: List<Int>,
     val odds: List<List<Int>>,
+    /** Missing in the first versions of the numbers. */
+    val tierIncome: List<Int> = tierXp.map { 0 },
 ) {
     fun toRules() = ShopRules(
         income, carryOver, rerollCost, benchSize, xpPerCycle, xpBought, xpCost, poolSize, poolFromFaction,
-        price.toIntArray(), sell.toIntArray(), tierXp.toIntArray(), dpLimit.toIntArray(), offers.toIntArray(),
+        price.toIntArray(), sell.toIntArray(), tierXp.toIntArray(), dpLimit.toIntArray(), tierIncome.toIntArray(), offers.toIntArray(),
         odds.map { it.toIntArray() }.toTypedArray(),
     )
 }
@@ -156,4 +158,24 @@ data class FightReply(
 @Serializable data class StartRequest(val attempt: String)
 
 /** [bot]: the game fought a Bot Fleet, maybe because it never got the answer with the opponent drawn here. */
-@Serializable data class ResultRequest(val won: Boolean, val bot: Boolean = false)
+@Serializable data class ResultRequest(val won: Boolean, val bot: Boolean = false, val stats: FightStats? = null)
+
+@Serializable data class Damage(val shield: Int, val armor: Int, val hull: Int, val emp: Int) {
+    /** Without EMP, which does not wear a ship down. */
+    fun total(): Long = shield.toLong() + armor + hull
+}
+
+/** What one ship did, its fighters included. [hardestHit] is the largest single hit it took. */
+@Serializable
+data class ShipStats(
+    val hull: String,
+    val stars: Int,
+    val lost: Boolean,
+    val hitpoints: Int,
+    val hardestHit: Int,
+    val dealt: Damage,
+    val taken: Damage,
+)
+
+/** Ships in the order of their fleets. */
+@Serializable data class FightStats(val seconds: Int, val timeUp: Boolean, val player: List<ShipStats>, val opponent: List<ShipStats>)

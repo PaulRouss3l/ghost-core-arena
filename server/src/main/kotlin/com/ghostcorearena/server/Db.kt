@@ -190,6 +190,28 @@ class Db(file: Path) : AutoCloseable {
                 PRIMARY KEY (version, kind, id, side, cycle)
             ) WITHOUT ROWID
             """,
+            """
+            ALTER TABLE fights ADD COLUMN stats TEXT;
+            CREATE TABLE damage (
+                version TEXT NOT NULL REFERENCES numbers,
+                hull TEXT NOT NULL,
+                stars INTEGER NOT NULL,
+                side TEXT NOT NULL,
+                cycle INTEGER NOT NULL,
+                ships INTEGER NOT NULL,
+                lost INTEGER NOT NULL,
+                seconds INTEGER NOT NULL,
+                dealt_shield INTEGER NOT NULL,
+                dealt_armor INTEGER NOT NULL,
+                dealt_hull INTEGER NOT NULL,
+                dealt_emp INTEGER NOT NULL,
+                taken_shield INTEGER NOT NULL,
+                taken_armor INTEGER NOT NULL,
+                taken_hull INTEGER NOT NULL,
+                taken_emp INTEGER NOT NULL,
+                PRIMARY KEY (version, hull, stars, side, cycle)
+            ) WITHOUT ROWID
+            """,
         )
     }
 }

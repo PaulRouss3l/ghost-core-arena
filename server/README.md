@@ -25,7 +25,7 @@ JSON, under `/v1`. Messages are in `Messages.kt`. Headers: `X-GCA-Version` (alwa
 | `POST /runs` | Starts a Run with the Run Pool the game drew |
 | `POST /runs/{id}/cycles/{n}/fleet` | Checks and records the fleet, returns the opponent. No `ghost`: the game builds a Bot Fleet |
 | `POST /runs/{id}/cycles/{n}/start` | Counts an attempt; the third one loses the fight |
-| `POST /runs/{id}/cycles/{n}/result` | The first one is final. Without a fleet before, or with `bot`, it counts as a bot fight |
+| `POST /runs/{id}/cycles/{n}/result` | The first one is final. Without a fleet before, or with `bot`, it counts as a bot fight. `stats` has what each ship did |
 | `POST /runs/{id}/cycles/{n}/report` | Reports the opponent's name |
 | `POST /runs/{id}/end` | Gives up, or stops after the 10th win |
 | `GET /ladder` | Top 100 and the player's own rank |
@@ -52,8 +52,20 @@ Level of a fleet wins. **Edge** is the one to read: it compares with the average
 Fleet) and Cycle, because raw wins mostly tell when a hull shows up. Only trust the lines with a `*`, and remember
 that many lines give a few false ones. All mod sets count together, and a few busy players can weigh a lot.
 
-Only accepted fleets and fights that were played count. The totals hold nothing about players, so they outlive the
+The last table has the average damage that each hull dealt and took per fight, by Star Level, and how often it was lost.
+It mixes all Cycles, so compare hulls of the same size and price.
+
+Each fight also keeps its own numbers (`fights.stats`, JSON) until its Run is deleted.
+
+Only accepted fleets and fights that were played, with numbers that look right, count. The totals hold nothing about players, so they outlive the
 fleets. Changing the numbers starts new totals.
+
+### Cheating
+
+`flags` lists wins that look odd: no numbers sent, other ships than the recorded fleets, enemies left alive before the time
+limit, ships lost without damage, one hit of 100,000 or more (the console's `nuke` deals 500,000), or a whole fleet beaten
+without a scratch. They stay out of the totals, but still count for the Rating: a mod could cause one, so a person decides.
+The numbers come from the player's game, so this cannot catch someone who forges them.
 
 ## Deploy
 

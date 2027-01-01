@@ -6,8 +6,6 @@ See also the sister project's notes: `/home/ubik/localhost/perso/starsector/slay
 
 ## Network (0.98a-RC8)
 
-Full research: branch `research/mod-http`, `docs/research/mod-http.md`.
-
 - The script loader also filters our jar. It allows `java.net.http`, threads and `java.util.concurrent`. It blocks by
   name `java.io.*` except a short list (`IOException`, `InputStream`, `Reader`...), `java.nio.file.File*`,
   `java.lang.reflect`, `java.util.prefs`, `javax.script`. Naming a blocked class in a catch clause is enough to fail,

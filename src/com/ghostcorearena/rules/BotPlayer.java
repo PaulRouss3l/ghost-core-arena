@@ -137,6 +137,6 @@ public final class BotPlayer {
     }
 
     private double power(int dp, int stars) {
-        return Math.pow(dp, tasteForBigShips) * (1 + 0.5 * (stars - 1));
+        return Math.pow(dp, tasteForBigShips) * StarBonus.worth(stars);
     }
 }

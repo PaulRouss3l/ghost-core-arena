@@ -16,7 +16,8 @@ Otherwise your Runs are against Bot Fleets, with the same rewards.
 **What is sent**, to `arena.paulroussel.fr`, a server run by the mod's author:
 
 - the name you choose, which other players see with your Rating;
-- your Runs: faction, ships, officers, and the results of your fights;
+- your Runs: faction, ships, officers, and how your fights went: who won, how long it took, and the damage each ship
+  dealt and took. This helps to balance the game and to notice cheating;
 - the ships of your game, mods included, with the facts that set their Rarity;
 - a code computed from your mod list, so that you only meet players who have the same mods.
 
@@ -32,7 +33,7 @@ backups aside. A player who has just met your fleet may still have it in their o
 What identifies you is in `saves/common/gca_account.json.data`. Don't share that file: whoever has it can play as you. If you
 lose it, your data can no longer be deleted from the game, and goes away after the 6 months.
 
-To balance the game, the server also keeps totals, like how often each ship wins. They hold nothing about who played, so
+To balance the game, the server also keeps totals, like how often each ship wins and the damage it deals. They hold nothing about who played, so
 they are not deleted.
 
 For questions, open an issue on [GitHub](https://github.com/PaulRouss3l/ghost-core-arena/issues).

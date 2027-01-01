@@ -26,17 +26,20 @@ by `./test.sh`.
 - 🟡 Own station `gca_arena`, intel entry, dialog, faction choice, starting ship.
 - 🟡 Two-column Run screen: buy, sell, Freeze, Reroll, XP, Bench, Merge, flagship.
 - ✅ Run state saved, paused and resumed.
+- 🟡 Income grows with the Shop Tier, and Star Levels make the ship itself stronger.
 - 🟡 Run Pool: 6 hulls per Rarity for each Run, visible from the Run screen.
 
 ## S3 — Fight (offline Runs playable end to end)
 
 - 🟡 Fleet swap and skill reset for the fight, restored after it and after a crash.
+  Verified on a full Run (2027-01-01): fleet, officers, skills and credits intact. After a crash: not tested.
 - 🟡 Battle setup: full deployment, no retreat, 10-minute limit, opponent screen.
 - 🟡 Wins, losses, Run end, Endless, abandon.
+- 🟡 Result screen after each fight: each ship's fate and damage on both sides, and the Run's record.
 
 ## S4 — Rewards
 
-- 🟡 Credits at Run end.
+- 🟡 Credits at Run end. Verified for a won Run; not for a lost or abandoned one.
 - 🟡 Ghost Core item and its automated-ship captain.
 
 ## S5 — Server
@@ -50,6 +53,7 @@ by `./test.sh`.
 
 - 🟡 Consent, name, token, rulesets, upload, opponents, results, network messages. The network code is covered by
   `./test.sh --online`, against a real server.
+- 🟡 Fight numbers sent with the result: odd wins flagged, damage per hull kept for the balance.
 - 🟡 Ghost Earnings, Ladder screen, name reports.
 
 ## S7 — Shared station

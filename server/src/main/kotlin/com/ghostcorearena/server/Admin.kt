@@ -72,10 +72,10 @@ class Admin(private val db: Db, private val players: Players, private val print:
     private companion object {
         val USAGE = """
             stats                  how much of everything there is
-            balance [version]      how often each hull, faction and Star Level wins, for one version of the numbers
+            balance [version]      wins per hull, faction and Star Level, and damage per hull, for one version of the numbers
             find <text>            players whose name has this text
             reports                reported names
-            flags                  latest refused fleets and other oddities
+            flags                  latest refused fleets, odd wins and other oddities
             rename <id> <name>     change a name and clear its reports
             clear <id>             clear a player's reports and flags
             delete <id>            delete a player and everything about them

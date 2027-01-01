@@ -1,13 +1,14 @@
 package com.ghostcorearena.combat;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.lwjgl.util.vector.Vector2f;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatFleetManagerAPI;
@@ -15,6 +16,7 @@ import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.mission.FleetSide;
+import com.ghostcorearena.net.FightStats;
 
 /**
  * The Arena's rules during a battle: everything is deployed, nobody retreats, and after 10 minutes the side with
@@ -38,33 +40,45 @@ final class FightReferee extends BaseEveryFrameCombatPlugin {
 
     /** One fleet's ships and what is left of them. */
     private static final class Side {
-        final Set<FleetMemberAPI> ships;
+        /** In the order of the Run fleet, with what each did. */
+        final Map<FleetMemberAPI, FightStats.Ship> ships;
         final float totalDp;
+        /** Ships of this fleet that are out of the fight. */
+        final Set<FleetMemberAPI> lost = new HashSet<>();
         float share = 1f;
 
-        Side(CampaignFleetAPI fleet) {
-            ships = new HashSet<>(fleet.getFleetData().getMembersListCopy());
+        Side(Map<FleetMemberAPI, FightStats.Ship> ships) {
+            this.ships = ships;
             float dp = 0f;
-            for (FleetMemberAPI m : ships) dp += m.getUnmodifiedDeploymentPointsCost();
+            for (FleetMemberAPI m : ships.keySet()) dp += m.getUnmodifiedDeploymentPointsCost();
             totalDp = dp;
         }
 
         /** A ship that left the map counts as lost. */
         void update(CombatFleetManagerAPI manager) {
-            Set<FleetMemberAPI> lost = new HashSet<>(manager.getDestroyedCopy());
+            lost.clear();
+            lost.addAll(manager.getDestroyedCopy());
             lost.addAll(manager.getDisabledCopy());
             lost.addAll(manager.getRetreatedCopy());
             float dp = 0f;
-            for (FleetMemberAPI m : ships) if (!lost.contains(m)) dp += m.getUnmodifiedDeploymentPointsCost();
+            for (FleetMemberAPI m : ships.keySet()) if (!lost.contains(m)) dp += m.getUnmodifiedDeploymentPointsCost();
             share = dp / totalDp;
         }
 
         int percent() {
             return Math.round(100f * share);
         }
+
+        FightOutcome.Fleet outcome(Side other) {
+            List<FightOutcome.Ship> l = new ArrayList<>();
+            ships.forEach((m, s) -> l.add(new FightOutcome.Ship(m, s)));
+            return new FightOutcome.Fleet(percent(), l,
+                    FightStats.unexplained(new ArrayList<>(ships.values()), new ArrayList<>(other.ships.values())));
+        }
     }
 
-    FightReferee(CampaignFleetAPI player, CampaignFleetAPI enemy) {
+    /** Both fleets in order, with an empty record for each ship. */
+    FightReferee(Map<FleetMemberAPI, FightStats.Ship> player, Map<FleetMemberAPI, FightStats.Ship> enemy) {
         this.player = new Side(player);
         this.enemy = new Side(enemy);
     }
@@ -76,6 +90,16 @@ final class FightReferee extends BaseEveryFrameCombatPlugin {
         return enemy.share <= 0f || gameSaysWon;
     }
 
+    FightOutcome outcome(boolean won, String opponentName) {
+        FightStats stats = new FightStats();
+        stats.seconds = Math.round(TIME_LIMIT - Math.max(0f, left));
+        stats.timeUp = timeUp;
+        for (Side side : List.of(player, enemy)) side.ships.forEach((m, s) -> s.lost = side.lost.contains(m));
+        stats.player.addAll(player.ships.values());
+        stats.opponent.addAll(enemy.ships.values());
+        return new FightOutcome(won, opponentName, player.outcome(enemy), enemy.outcome(player), stats);
+    }
+
     String summary() {
         return (timeUp ? "time is up, " : "") + player.percent() + "% of your fleet left against " + enemy.percent() + "%";
     }
@@ -83,6 +107,7 @@ final class FightReferee extends BaseEveryFrameCombatPlugin {
     @Override
     public void init(CombatEngineAPI engine) {
         this.engine = engine;
+        engine.getListenerManager().addListener(new DamageLog(player.ships, enemy.ships));
         liftDpCap();
     }
 

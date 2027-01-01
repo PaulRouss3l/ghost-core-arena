@@ -51,7 +51,7 @@ public final class Uplink {
         sending = true;
         Report r = outbox.get().get(0);
         CompletableFuture<RunStatus> call = r.end ? api.endRun(r.runId)
-                : api.sendResult(r.runId, r.cycle, r.won, r.bot).thenApply(Messages.FightStatus::run);
+                : api.sendResult(r.runId, r.cycle, r.won, r.bot, r.stats).thenApply(Messages.FightStatus::run);
         mailbox.expect(call, run -> {
             outbox.get().remove(r);
             try {

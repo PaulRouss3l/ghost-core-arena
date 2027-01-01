@@ -5,6 +5,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.ghostcorearena.combat.SwapGuard;
 import com.ghostcorearena.rules.Offer;
+import com.ghostcorearena.net.FightStats;
 import com.ghostcorearena.net.Report;
 import com.ghostcorearena.online.Online;
 import com.ghostcorearena.rules.Officer;
@@ -46,6 +47,9 @@ public class GhostCoreArenaModPlugin extends BaseModPlugin {
         x.alias("GCA_PoolShip", PoolShip.class);
         x.alias("GCA_Rarity", Rarity.class);
         x.alias("GCA_Report", Report.class);
+        x.alias("GCA_FightStats", FightStats.class);
+        x.alias("GCA_FightShip", FightStats.Ship.class);
+        x.alias("GCA_FightDamage", FightStats.Damage.class);
         // Only in saves of the first test versions.
         x.omitField(ArenaRun.class, "pool");
         x.alias("GCA_ArenaIntel", ArenaIntel.class);

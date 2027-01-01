@@ -41,6 +41,8 @@ public final class Ruleset {
                 s.getInt("benchSize"), s.getInt("xpPerCycle"), s.getInt("xpBought"), s.getInt("xpCost"),
                 s.getInt("poolSize"), s.getInt("poolFromFaction"), ints(s.getJSONArray("price")),
                 ints(s.getJSONArray("sell")), ints(s.getJSONArray("tierXp")), ints(s.getJSONArray("dpLimit")),
+                // Missing in the numbers of older servers.
+                s.has("tierIncome") ? ints(s.getJSONArray("tierIncome")) : new int[s.getJSONArray("tierXp").length()],
                 ints(s.getJSONArray("offers")), odds);
         return new Ruleset(j.getString("version"), shop, ships, j);
     }

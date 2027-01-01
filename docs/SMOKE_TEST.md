@@ -33,8 +33,12 @@ Before the first fight, note the real fleet: ships, combat readiness, credits, o
    others come in by themselves, on both sides. The player controls the flagship.
 3. Empty space: no nebula, asteroids, planet or objective. Full retreat is not possible.
 4. The status list shows the time left and both shares. After 10 minutes the larger share wins.
-5. After the fight: Victory or Defeat, the next Cycle's Shop, and **the real fleet, credits, readiness, officers,
+5. After the fight: a result screen (Victory or Defeat, each ship survived or lost with the damage it
+   dealt and took on both sides, wins and losses). Hover a ship: shield, armor, hull and EMP. Check that missiles, beams
+   and fighters count for their ship, and that "Other damage" stays small. Escape and "Continue" both close it,
+   then the next Cycle's Shop, and **the real fleet, credits, readiness, officers,
    abilities and skills exactly as noted**. Fly around, save and load: still true.
+   A merged ship shows the "Star Level" hullmod, with more hull, armor and flux than a single copy.
 6. Win once, lose once. After three losses the Run is over. After ten wins: "End the Run" or "Go on in Endless".
 7. With a merged ship as flagship, the player has its officer's skills during the fight only.
 8. The log has `Fight at Run Cycle ...`, `Fight won` or `Fight lost`, and never `still set aside`.
@@ -55,7 +59,7 @@ Use a local server (`DEVELOPMENT.md`, "Online play on a local server"). Two acco
 1. First visit: the Arena asks before anything is sent. "Play against bots only" works as before, and "Play online"
    in the menu asks again.
 2. Play online: the name field has the character's name. A name like "x" is refused with a reason.
-3. Begin a Run. The Shop's header says "Online, rated". "Fight" finds a Bot Fleet and says why.
+3. Begin a Run, with a double click on the faction. The Shop's header says "Online, rated". "Fight" finds a Bot Fleet and says why.
 4. As the second player, begin a Run and fight at the same Run Cycle: the opponent is the first player's Ghost Fleet,
    with their name and Rating, the same ships and officers. "Report this name" works once.
 5. Lose that fight. As the first player, move `gca_local_account.json.data` back: the next visit on another day (or

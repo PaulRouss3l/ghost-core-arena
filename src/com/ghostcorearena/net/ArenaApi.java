@@ -139,10 +139,14 @@ public final class ArenaApi {
                 SECONDS_BEFORE_FIGHT, FightStatus::of);
     }
 
-    /** @param bot the game fought a Bot Fleet, whatever opponent the server had drawn */
-    public CompletableFuture<FightStatus> sendResult(String runId, int cycle, boolean won, boolean bot) {
-        return post(fight(runId, cycle) + "/result", () -> new JSONObject().put("won", won).put("bot", bot),
-                FightStatus::of);
+    /**
+     * @param bot   the game fought a Bot Fleet, whatever opponent the server had drawn
+     * @param stats null when they are not known
+     */
+    public CompletableFuture<FightStatus> sendResult(String runId, int cycle, boolean won, boolean bot,
+                                                     FightStats stats) {
+        return post(fight(runId, cycle) + "/result", () -> new JSONObject().put("won", won).put("bot", bot)
+                .putOpt("stats", stats == null ? null : stats.toJson()), FightStatus::of);
     }
 
     public CompletableFuture<Void> reportName(String runId, int cycle) {

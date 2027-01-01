@@ -63,9 +63,21 @@ class Fixture : AutoCloseable {
             }, 0))
         }
 
-        fun send(): FightReply = arena.runs.fleet(again(player), id, ++cycle, fleetFor(cycle))
+        private var sent = Fleet(listOf(), 0)
+        private var met: Fleet? = null
 
-        fun result(won: Boolean): FightReply = arena.runs.result(player, id, cycle, won)
+        fun send(): FightReply {
+            val request = fleetFor(++cycle)
+            return arena.runs.fleet(again(player), id, cycle, request).also {
+                sent = request.fleet
+                met = it.ghost?.fleet
+            }
+        }
+
+        /** What an honest game reports: the losers lost everything. */
+        fun stats(won: Boolean) = FightStats(120, false, ships(sent, !won), ships(met ?: BOTS, won))
+
+        fun result(won: Boolean, stats: FightStats? = stats(won)): FightReply = arena.runs.result(player, id, cycle, won, stats = stats)
 
         fun play(won: Boolean): FightReply {
             send()
@@ -79,6 +91,12 @@ class Fixture : AutoCloseable {
     }
 
     companion object {
+        private val BOTS = Fleet(List(3) { FleetShip("lasher", 1) }, 0)
+
+        private fun ships(fleet: Fleet, lost: Boolean) = fleet.ships.map {
+            ShipStats(it.hull, it.stars, lost, 2000, 400, Damage(700, 200, 100, 50), Damage(600, 300, if (lost) 2000 else 100, 0))
+        }
+
         val PRINT = "ab".repeat(32)
 
         val HULLS: List<Hull> = resource("vanilla_hulls.csv").lines()

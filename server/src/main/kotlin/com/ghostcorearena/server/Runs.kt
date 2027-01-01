@@ -133,7 +133,7 @@ class Runs(
     }
 
     /** The first result received is final; a later one gets that answer back. */
-    fun result(player: Player, runId: String, cycle: Int, won: Boolean, bot: Boolean = false): FightReply = db.tx {
+    fun result(player: Player, runId: String, cycle: Int, won: Boolean, bot: Boolean = false, stats: FightStats? = null): FightReply = db.tx {
         val run = mine(player, runId)
         var fight = fight(run, cycle)
         if (fight?.won == null) {
@@ -147,24 +147,44 @@ class Runs(
                 db.exec("UPDATE fights SET ghost_id = NULL, ghost_player = NULL, ghost_rating = NULL WHERE run_id = ? AND cycle = ?", run.id, cycle)
                 fight = fight(run, cycle)!!
             }
-            tally(run, fight, won)
+            record(player, run, fight, won, stats)
             decide(run, fight, won)
         }
         reply(find(run.id)!!, fight(run, cycle)!!)
     }
 
-    /** Only for fights that were played: one lost to interruptions says nothing about the fleets. */
-    private fun tally(run: Run, fight: Fight, won: Boolean) {
-        fun count(fleetId: Long?, side: Balance.Side, won: Boolean) {
-            if (fleetId == null) return
-            db.one("SELECT faction, fleet FROM fleets WHERE id = ?", fleetId) { getString(1) to getString(2) }?.let { (faction, fleet) ->
-                balance.count(run.version, side, fight.cycle, faction, JSON.decodeFromString(fleet), won)
+    private class Recorded(val faction: String, val fleet: Fleet)
+
+    private fun recorded(fleetId: Long?): Recorded? = fleetId?.let {
+        db.one("SELECT faction, fleet FROM fleets WHERE id = ?", it) { Recorded(getString(1), JSON.decodeFromString(getString(2))) }
+    }
+
+    /**
+     * Keeps what happened in the fight, and adds it to the totals if nothing looks wrong. Only for fights that were
+     * played: one lost to interruptions says nothing about the fleets.
+     */
+    private fun record(player: Player, run: Run, fight: Fight, won: Boolean, stats: FightStats?) {
+        val own = recorded(fight.fleetId)
+        val ghost = recorded(fight.ghostId)
+        val problems = FightCheck.check(stats, won, own?.fleet, ghost?.fleet)
+        if (stats != null && FightCheck.Problem.BAD_STATS !in problems) {
+            db.exec("UPDATE fights SET stats = ? WHERE run_id = ? AND cycle = ?", JSON.encodeToString(stats), run.id, fight.cycle)
+        }
+        if (problems.isNotEmpty()) {
+            if (won) {
+                val details = stats?.let { " after ${it.seconds} s, hardest hit ${it.opponent.maxOfOrNull(ShipStats::hardestHit)}" }.orEmpty()
+                players.flag(player.id, "Odd win at Cycle ${fight.cycle} against a ${if (fight.ghostPlayer == null) "bot" else "ghost"}: $problems$details")
             }
+            return
         }
         // Without our own fleet, the Run may be a cheater's.
-        if (fight.fleetId == null) return
-        count(fight.fleetId, if (fight.ghostPlayer == null) Balance.Side.PLAYER_VS_BOT else Balance.Side.PLAYER_VS_GHOST, won)
-        count(fight.ghostId, Balance.Side.GHOST_VS_PLAYER, !won)
+        if (own == null || stats == null) return
+        fun count(fleet: Recorded, side: Balance.Side, won: Boolean, ships: List<ShipStats>) {
+            balance.count(run.version, side, fight.cycle, fleet.faction, fleet.fleet, won)
+            balance.damage(run.version, side, fight.cycle, stats.seconds, ships)
+        }
+        count(own, if (fight.ghostPlayer == null) Balance.Side.PLAYER_VS_BOT else Balance.Side.PLAYER_VS_GHOST, won, stats.player)
+        if (ghost != null) count(ghost, Balance.Side.GHOST_VS_PLAYER, !won, stats.opponent)
     }
 
     private fun decide(run: Run, fight: Fight, won: Boolean) {

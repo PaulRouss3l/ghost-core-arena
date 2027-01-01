@@ -33,7 +33,8 @@ by an AI. The real campaign fleet is never at risk; only rewards come back.
 
 ## Shop ([#7](https://github.com/PaulRouss3l/ghost-core-arena/issues/7))
 
-- 10 Fragments per Cycle, win or lose; up to 5 unspent carry over.
+- 10 Fragments per Cycle, win or lose, plus the Tier's bonus; up to 5 unspent carry over. So XP is an investment:
+  weaker now, richer later. Nothing extra for wins, which would only help whoever is already ahead.
 - **Run Pool**: at the start, the Run draws 6 hulls per Rarity from the Ship Pool, and its Shop sells no others.
   The starting ship is always one of them. In each class the faction's hulls fill 2 of the 6 places first; the
   rest is random among all hulls. The player can see the list. It is saved with the Run. Both numbers come from the server. Without
@@ -51,14 +52,14 @@ by an AI. The real campaign fleet is never at risk; only rewards come back.
 
 A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 
-| Tier | Total XP | DP Limit | Offers | Common | Uncommon | Rare | Epic | Legendary |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 0 | 15 | 4 | 70% | 30% | – | – | – |
-| 2 | 4 | 25 | 4 | 50% | 40% | 10% | – | – |
-| 3 | 12 | 40 | 5 | 35% | 40% | 20% | 5% | – |
-| 4 | 24 | 60 | 5 | 20% | 30% | 30% | 17% | 3% |
-| 5 | 40 | 85 | 6 | 10% | 20% | 30% | 28% | 12% |
-| 6 | 60 | 120 | 6 | 5% | 15% | 25% | 30% | 25% |
+| Tier | Total XP | DP Limit | Income | Offers | Common | Uncommon | Rare | Epic | Legendary |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 15 | 10 | 4 | 70% | 30% | – | – | – |
+| 2 | 4 | 25 | 10 | 4 | 50% | 40% | 10% | – | – |
+| 3 | 12 | 40 | 11 | 5 | 35% | 40% | 20% | 5% | – |
+| 4 | 24 | 60 | 12 | 5 | 20% | 30% | 30% | 17% | 3% |
+| 5 | 40 | 85 | 13 | 6 | 10% | 20% | 30% | 28% | 12% |
+| 6 | 60 | 120 | 14 | 6 | 5% | 15% | 25% | 30% | 25% |
 
 - +2 XP per Cycle from Cycle 2; 4 Fragments buy 4 XP, any number of times. These thresholds replace the
   ones in #7, with which simulated players reached Tier 6 by Cycle 7 or 8 instead of about Cycle 10.
@@ -71,6 +72,8 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 
 - Three copies of a hull at the same Star Level merge at once, Bench copies included. The result takes an
   active copy's place if there is one, else goes to the Bench. It counts the same DP as one ★1.
+- The ship itself gains hull, armor, flux capacity and dissipation: +25% at ★2, +60% at ★3; and weapon damage: +20%,
+  then +50%. Its fighters gain as much. Two hullmods, only on the ships of a fight.
 - ★2: a level 2 officer. ★3: a new level 5 officer replaces the three previous ones. The player picks
   the personality each time; skills are random.
 
@@ -135,7 +138,7 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 
 One custom panel, two columns: Shop left, fleet and Bench right. Click a ship, then buttons. A Merge
 banner asks for the personality and blocks the rest. After "Fight", the opponent is shown (name, Rating,
-faction, ships), then "Engage". The game always explains what the network is doing: connection lost, bot
+faction, ships), then "Engage". After the fight, a result screen shows what became of each ship of both fleets, and the damage it dealt and took. The game always explains what the network is doing: connection lost, bot
 opponent, unrated fight, result waiting, connection back.
 
 ## Server ([#9](https://github.com/PaulRouss3l/ghost-core-arena/issues/9), ADR 0001 and 0002)
@@ -156,7 +159,8 @@ opponent, unrated fight, result waiting, connection back.
 - **Run closed by the server** (idle, or player deleted): it goes on against bots only, unrated.
 - **Checks**: Run Pool (right size per Rarity, fixed at the start), DP Limit, reachable Tier, officers matching Star Levels, fleet
   value within the Fragments earned. Variants are never sent, so they cannot be faked. A refused fleet is not stored, its Run is unrated, the player is
-  flagged. No automatic ban. Fight results cannot be proven.
+  flagged. No automatic ban. Fight results cannot be proven, but each comes with the
+  damage every ship dealt and took: odd wins (`FightCheck`) are flagged and stay out of the balance totals.
 - **Retention**: Ghost Fleets 90 days, inactive players 6 months. No address is logged. Deletion is immediate,
   but backups keep a copy for up to 14 days.
 - **Moderation**: "Report this name" on the opponent screen; an admin command renames or deletes a player.

@@ -113,7 +113,7 @@ class Arena(
                     post("/result") {
                         call.answer {
                             val result = call.body<ResultRequest>()
-                            send(runs.result(fighter(call), call.run(), call.cycle(), result.won, result.bot))
+                            send(runs.result(fighter(call), call.run(), call.cycle(), result.won, result.bot, result.stats))
                         }
                     }
                     post("/report") {

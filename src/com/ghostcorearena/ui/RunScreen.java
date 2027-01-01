@@ -22,12 +22,14 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipCreator;
 import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipLocation;
 import com.fs.starfarer.api.util.Misc;
 import com.ghostcorearena.rules.Offer;
+import com.ghostcorearena.rules.Officer;
 import com.ghostcorearena.rules.PoolShip;
 import com.ghostcorearena.rules.Rarity;
 import com.ghostcorearena.rules.Refusal;
 import com.ghostcorearena.rules.RunShip;
 import com.ghostcorearena.rules.ShipPool;
 import com.ghostcorearena.rules.Shop;
+import com.ghostcorearena.rules.StarBonus;
 import com.ghostcorearena.run.ArenaRun;
 import com.ghostcorearena.run.RunManager;
 
@@ -225,14 +227,23 @@ public final class RunScreen implements CustomVisualDialogDelegate {
         boolean last = tier == run.rules.tiers();
         int from = run.rules.xpFor(tier);
         int to = last ? from : run.rules.xpFor(tier + 1);
-        ui.addPara(last ? "Shop Tier %s (highest)" : "Shop Tier %s     XP %s / " + to, 8f, Misc.getHighlightColor(),
-                "" + tier, "" + run.shop.xp);
+        if (last) {
+            ui.addPara("Shop Tier %s (highest)     Income %s", 8f, Misc.getHighlightColor(), "" + tier,
+                    "" + run.rules.income(tier));
+        } else {
+            ui.addPara("Shop Tier %s     XP %s / " + to + "     Income %s", 8f, Misc.getHighlightColor(), "" + tier,
+                    "" + run.shop.xp, "" + run.rules.income(tier));
+        }
         float share = last ? 1f : (run.shop.xp - from) / (float) (to - from);
         CustomPanelAPI bar = content.createCustomPanel(COLUMN - 10f, 6f,
                 new Box(this::press).fill(BAR_BACK).bar(BAR, share));
         ui.addCustom(bar, 4f);
         ButtonAPI xp = button(ui, "+" + run.rules.xpBought + " XP (" + run.rules.xpCost + ")", "xp", 120f, 8f,
                 shop.whyNotBuyXp());
+        if (shop.whyNotBuyXp() == null) {
+            tooltip(ui, "Shop Tier " + (tier + 1) + ": DP Limit " + run.rules.dpLimit(tier + 1) + ", "
+                    + run.rules.income(tier + 1) + " Fragments per Cycle from the next one, and rarer ships.");
+        }
         ButtonAPI reroll = button(ui, "Reroll (" + run.rules.rerollCost + ")", "reroll", 120f, 0f,
                 shop.whyNotReroll());
         reroll.getPosition().rightOfTop(xp, 8f);
@@ -303,8 +314,9 @@ public final class RunScreen implements CustomVisualDialogDelegate {
                 .stars(s.stars, COLUMN - 60f, 10f));
         TooltipMakerAPI ui = banner.createUIElement(COLUMN - 20f, 290f, false);
         ui.addTitle("Merge: " + GameNames.hull(s.hullId), GOLD);
-        ui.addPara("Three copies become one stronger ship. A level %s officer takes command. Choose how they fight:",
-                8f, GOLD, s.stars == 2 ? "2" : "5");
+        ui.addPara("Three copies become one stronger ship: %s hull, armor and flux, %s damage. A level %s officer takes "
+                + "command. Choose how they fight:", 8f, GOLD, "+" + StarBonus.toughness(s.stars) + "%",
+                "+" + StarBonus.damage(s.stars) + "%", "" + Officer.levelFor(s.stars));
         for (String[] p : PERSONALITIES) {
             ui.addButton(GameNames.personality(p[0]), "officer:" + p[0], 130f, 24f, 12f);
             ui.addPara(p[1], Misc.getGrayColor(), 2f);

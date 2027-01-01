@@ -16,6 +16,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.util.Misc;
 import com.ghostcorearena.combat.ArenaFight;
+import com.ghostcorearena.combat.FightOutcome;
 import com.ghostcorearena.net.ApiError;
 import com.ghostcorearena.net.Messages.FightStatus;
 import com.ghostcorearena.net.Report;
@@ -28,12 +29,15 @@ import com.ghostcorearena.run.RunManager;
 import com.ghostcorearena.ui.GameNames;
 import com.ghostcorearena.ui.LadderScreen;
 import com.ghostcorearena.ui.NameDialog;
+import com.ghostcorearena.ui.ResultScreen;
 import com.ghostcorearena.ui.RunScreen;
 import com.ghostcorearena.util.GCALog;
 
 /** The station's dialog: play online or not, start a Run, resume it, fight, abandon it. */
 public final class ArenaDialog implements InteractionDialogPlugin {
     private static final int FACTIONS_PER_PAGE = 7;
+    /** Most answers come sooner, and a double click must not pick the option that replaces the clicked one. */
+    private static final float SECONDS_BEFORE_SKIP = 2f;
 
     private enum Opt {
         JOIN, STAY_OFFLINE, BEGIN, NEXT_PAGE, BACK, SHOP, FIND_OPPONENT, FACE_BOT, ENGAGE, REPORT_NAME, ENDLESS, FINISH,
@@ -47,10 +51,17 @@ public final class ArenaDialog implements InteractionDialogPlugin {
     private List<FactionAPI> factions;
     private int page;
     private ArenaFight fight;
+    /** To show on the next frame, once the game is back from the battle. */
+    private ResultScreen result;
     /** What "Do not wait" does, while the server is asked something. */
     private Runnable onStopWaiting;
+    /** Its label until it is shown, then null. */
+    private String skipLabel;
+    private float waited;
     /** Grows with each question; an answer to an older one comes too late and is ignored. */
     private int question;
+    /** The question that {@link #skipLabel} belongs to. */
+    private int askedLast;
 
     @Override
     public void init(InteractionDialogAPI dialog) {
@@ -81,6 +92,7 @@ public final class ArenaDialog implements InteractionDialogPlugin {
     private void leave() {
         online.setDialog(null);
         question++;
+        result = null;
         dialog.dismiss();
         dialog = null;
     }
@@ -138,13 +150,13 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         text.addPara("Online, you meet fleets that other players left behind, and they meet yours. Your results give "
                 + "you a Rating and a place on the Ladder, and your Ghost Fleets earn you credits while you are away.");
         text.addPara("For this, the game sends to arena.paulroussel.fr: the name you choose, which other players see; "
-                + "the factions, ships and officers of your Runs and the results of your fights; the list of ships in "
-                + "your game, mods included, and a code computed from your mod list, so that you only meet players who "
-                + "have the same mods. Nothing else from your campaign or your computer is sent, and your internet "
+                + "the factions, ships and officers of your Runs, and how your fights went: who won, how long "
+                + "it took, and the damage each ship dealt and took; the list of ships in your game, mods included, and a "
+                + "code computed from your mod list, so that you only meet players who have the same mods. Nothing else from your campaign or your computer is sent, and your internet "
                 + "address is not kept.");
         text.addPara("Fleets are deleted after 90 days, and players after 6 months without a visit. You can delete "
                 + "everything here at any time; backups keep a copy for up to 14 days. Totals that name nobody, like how "
-                + "often each ship wins, are kept to balance the game.");
+                + "often each ship wins and the damage it deals, are kept to balance the game.");
         text.addPara("If you refuse, nothing is sent, and your Runs are against Bot Fleets only, with the same rewards.");
         options.addOption("Play online", Opt.JOIN);
         options.addOption("Play against bots only", Opt.STAY_OFFLINE);
@@ -224,7 +236,17 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         onStopWaiting = onSkip;
         text.addPara("Contacting the Arena server...", Misc.getGrayColor());
         options.clearOptions();
+        this.skipLabel = skipLabel;
+        waited = 0f;
+        askedLast = question;
+    }
+
+    private void offerToSkip(float amount) {
+        if (skipLabel == null || askedLast != question) return;
+        waited += amount;
+        if (waited < SECONDS_BEFORE_SKIP) return;
         options.addOption(skipLabel, Opt.STOP_WAITING);
+        skipLabel = null;
     }
 
     private <T> Consumer<T> now(Consumer<T> then) {
@@ -431,16 +453,19 @@ public final class ArenaDialog implements InteractionDialogPlugin {
     }
 
     @Override
-    public void backFromEngagement(EngagementResultAPI result) {
+    public void backFromEngagement(EngagementResultAPI battle) {
         if (fight == null) return;
-        boolean won = fight.finish(result);
+        FightOutcome outcome = fight.finish(battle);
+        boolean won = outcome.won;
         text.addPara((won ? "Victory" : "Defeat") + ": " + fight.summary() + ".",
                 won ? Misc.getPositiveHighlightColor() : Misc.getNegativeHighlightColor());
         ArenaRun run = RunManager.get();
         if (online.covers(run)) {
-            online.send(Report.fight(run.serverId, run.shop.cycle, won, !run.opponent.ghost));
+            online.send(Report.fight(run.serverId, run.shop.cycle, won, !run.opponent.ghost, outcome.stats));
         }
+        int cycle = run.shop.cycle;
         count(run, won);
+        result = new ResultScreen(outcome, run, cycle);
     }
 
     /** Counts a decided fight, pays what it earns and goes on. */
@@ -570,6 +595,11 @@ public final class ArenaDialog implements InteractionDialogPlugin {
     @Override
     public void advance(float amount) {
         online.readAnswers();
+        offerToSkip(amount);
+        if (result == null || dialog == null) return;
+        ResultScreen screen = result;
+        result = null;
+        dialog.showCustomVisualDialog(ResultScreen.WIDTH, ResultScreen.HEIGHT, screen);
     }
 
     @Override public void optionMousedOver(String optionText, Object optionData) {}

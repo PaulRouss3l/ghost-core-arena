@@ -95,6 +95,23 @@ class OnlineTest {
         return error[0];
     }
 
+    private static FightStats stats() {
+        FightStats s = new FightStats();
+        s.seconds = 90;
+        for (List<FightStats.Ship> side : List.of(s.player, s.opponent)) {
+            FightStats.Ship ship = new FightStats.Ship();
+            ship.hullId = "lasher";
+            ship.stars = 1;
+            ship.hitpoints = 3000;
+            ship.dealt.add(10.6, 20, 30, 40);
+            // Some mods do this.
+            ship.hardestHit = Double.POSITIVE_INFINITY;
+            ship.taken.add(1, 2, Double.NaN, 4);
+            side.add(ship);
+        }
+        return s;
+    }
+
     private static Mailbox mailbox() {
         return new Mailbox(e -> {
             throw e;
@@ -142,7 +159,7 @@ class OnlineTest {
             FightStatus s = theirs.send(c);
             assertEquals(List.of(), s.problems());
             assertTrue(s.run().rated());
-            if (c < 9) owner.sendResult(theirs.run.id(), c, true, false).join();
+            if (c < 9) owner.sendResult(theirs.run.id(), c, true, false, null).join();
         }
         Game mine = new Game(mia, 2);
         boolean met = false;
@@ -150,7 +167,7 @@ class OnlineTest {
         // The same player comes once per Run, so start Runs until the last Cycle's fleet is the one met.
         for (int c = 1; c <= 9; c++) {
             if (c < 9) {
-                mia.sendResult(mine.run.id(), c, true, true).join();
+                mia.sendResult(mine.run.id(), c, true, true, null).join();
                 continue;
             }
             FightStatus s = mine.send(c);
@@ -204,7 +221,7 @@ class OnlineTest {
         String run = game.run.id();
         List<Report> outbox = new ArrayList<>();
         // Ten fights won against bots without a connection, then Endless.
-        for (int c = 1; c <= 11; c++) outbox.add(Report.fight(run, c, true, true));
+        for (int c = 1; c <= 11; c++) outbox.add(Report.fight(run, c, true, true, stats()));
         Mailbox mailbox = mailbox();
         Log log = new Log();
 
@@ -215,7 +232,7 @@ class OnlineTest {
         assertEquals(11, outbox.size());
 
         // Sent again although the first answer was lost.
-        mia.sendResult(run, 1, true, true).join();
+        mia.sendResult(run, 1, true, true, null).join();
         assertNull(flush(new Uplink(mia, mailbox, () -> outbox, log), mailbox));
         assertEquals(11, log.sent);
         assertTrue(outbox.isEmpty());
@@ -227,8 +244,8 @@ class OnlineTest {
     @Test
     void aReportTheServerRefusesDoesNotBlockTheOthers() throws Exception {
         Game game = new Game(mia, 4);
-        List<Report> outbox = new ArrayList<>(List.of(Report.fight("nothing", 1, true, true),
-                Report.fight(game.run.id(), 3, true, true), Report.fight(game.run.id(), 1, true, true)));
+        List<Report> outbox = new ArrayList<>(List.of(Report.fight("nothing", 1, true, true, null),
+                Report.fight(game.run.id(), 3, true, true, null), Report.fight(game.run.id(), 1, true, true, null)));
         Mailbox mailbox = mailbox();
         Log log = new Log();
         assertNull(flush(new Uplink(mia, mailbox, () -> outbox, log), mailbox));
