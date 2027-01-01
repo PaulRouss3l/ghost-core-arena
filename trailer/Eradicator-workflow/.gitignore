@@ -15,4 +15,5 @@ __pycache__/
 !/output/step8/8a_redraw/vulcan_d0.9_s5.png
 !/output/step8/8g_toon_scene/*.blend
 !/output/step8/8l_1080p/*.mp4
+!/output/step9/cues.json
 /output/rebuild/

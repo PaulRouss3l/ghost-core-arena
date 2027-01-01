@@ -15,7 +15,7 @@ $PY ../Bridge-workflow/scripts/step3d_check.py output/step1/trailer_1080p.mp4   
 - Straight cuts. The sound of the frames cut at both ends (8 at most) overlaps the next shot.
 - The Eradicator shot starts at frame 62: from its first frame, 6 s passed between the order and the first shot, and its sound
   starts from silence.
-- Needs the videos with sound of each scene (local only, see their README to rebuild them).
+- Needs the videos with sound of each scene. They are not kept: `../Sound-workflow` rebuilds them all in 20 s, with our sounds.
 - This version uses the sounds of the game, which belong to Fractal Softworks: local only, not to be published.
   **The trailer to publish has our own sounds**: `../Sound-workflow/output/step3/trailer_1080p_sound.mp4` (option `--sounds`, see its README).
 

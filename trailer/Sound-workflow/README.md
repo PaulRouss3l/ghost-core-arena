@@ -19,6 +19,7 @@ export PY=/home/ubik/localhost/perso/ComfyUI/venv/bin/python
 - Our sounds were set to lengths and levels close to those of the game sounds, measured, so that the mixes stay balanced.
 - The bridge of the Aurora has its own sounds (`aurora_bridge/`), low and dull. Dropped: first version, too high and crystalline.
 - Steps 2 and 3 never overwrite a video: remove those to redo after a change, step 2 skips the others.
+- Only the trailer is kept. Everything else here, the shots with sound included, comes back with the three commands.
 
 ## Status
 

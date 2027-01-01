@@ -165,4 +165,4 @@ $PY $W/step3c_sound_mix.py --game ~/Downloads/starsector --video output/step6/au
 | Engines | Validated; flank jets included |
 | Weapons | Validated. The realistic `output/step4/4g_armed/aurora_round_ceramic.blend`, input of step 5b, is in git at commit `5de7433` |
 | Cel version | Validated. Final model, versioned: `output/step5/5b_toon/aurora_toon.blend` |
-| Space shot | Validated in 1080p with sound. Versioned: `output/step6/6a_shot/aurora_shot.blend`, `output/step6/aurora_shot_1080p.mp4` (no sound). The version with sound stays local (license) |
+| Space shot | Validated in 1080p with sound. Versioned: `output/step6/6a_shot/aurora_shot.blend`, `output/step6/aurora_shot_1080p.mp4` (no sound). The version with sound is rebuilt by `../Sound-workflow` |

@@ -17,7 +17,7 @@ $PY scripts/step1_concepts.py        # ComfyUI running, 6 images, about 2 min
 ```
 
 Three ideas: `ring`, `holo`, `spine`. The 3D room takes the shape, platform and window of `ring`, and the table with hologram of `holo`.
-The images are guides only, nothing of them is in the 3D scene.
+The images are guides only, nothing of them is in the 3D scene. `spine` was dropped, its images are deleted.
 
 ## Step 2 — 3D bridge — `AUTO` (40 s in total)
 
@@ -62,4 +62,4 @@ $PY $W/step3c_sound_mix.py --game ../Sound-workflow/output/step1 --video output/
 | Step | Status |
 |---|---|
 | Room, stations, crew, hologram | Validated. Versioned: `output/step2/2b_bridge/aurora_bridge.blend` |
-| Shot: target locked, red alert | Validated in 1080p with sound. Versioned: `output/step3/3a_shot/aurora_bridge_shot.blend`, `output/step3/aurora_bridge_shot_1080p.mp4` (no sound). The version with sound stays local (license) |
+| Shot: target locked, red alert | Validated in 1080p with sound. Versioned: `output/step3/3a_shot/aurora_bridge_shot.blend`, `output/step3/aurora_bridge_shot_1080p.mp4` (no sound). The version with sound is rebuilt by `../Sound-workflow` |

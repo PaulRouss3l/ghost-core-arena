@@ -3,6 +3,8 @@ __pycache__/
 # only validated files are versioned, add them here with !
 /output/**
 !/output/**/
+!/output/step1/pit_s*.png
+!/output/step1/warroom_s*.png
 !/output/step2/2b_bridge/bridge.blend
 !/output/step3/3a_shot/bridge_shot.blend
 !/output/step3/bridge_shot_1080p.mp4

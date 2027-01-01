@@ -15,7 +15,7 @@ $PY scripts/step1_concepts.py        # ComfyUI running, 6 images, about 3 min
 ```
 
 Three ideas: `pit`, `warroom`, `cockpit`. The 3D bridge takes the window and the consoles of `pit` and the table of `warroom`,
-with one station per function. The images are guides only, nothing of them is in the 3D scene.
+with one station per function. The images are guides only, nothing of them is in the 3D scene. `cockpit` was dropped, its images are deleted.
 
 ## Step 2 — 3D bridge — `AUTO` (20 s in total)
 
@@ -64,4 +64,4 @@ $PY scripts/step3c_sound_mix.py --game ~/Downloads/starsector --video output/ste
 | Step | Status |
 |---|---|
 | Bridge, stations, seated crew | Room validated, yellow/orange armour chosen for the crew, original armour for the captain. Versioned: `output/step2/2b_bridge/bridge.blend` |
-| Shot: red alert, order to fire | Validated in 1080p with sound. Versioned: `output/step3/3a_shot/bridge_shot.blend`, `output/step3/bridge_shot_1080p.mp4` (no sound). The version with sound stays local (license) |
+| Shot: red alert, order to fire | Validated in 1080p with sound. Versioned: `output/step3/3a_shot/bridge_shot.blend`, `output/step3/bridge_shot_1080p.mp4` (no sound). The version with sound is rebuilt by `../Sound-workflow` |

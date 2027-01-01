@@ -640,5 +640,5 @@ Only the cel look is kept (user decision). The realistic scene `8j_fire/eradicat
 | Turrets fire at the camera | Validated |
 | Signal loss | Validated |
 | Armed ship, cel, 1080p | Done: `output/step8/8l_1080p/eradicator_armed_toon_1080p.mp4` (284 frames) |
-| Sound | Validated: `output/step9/`, kept locally only (license of the sounds, public repository) |
+| Sound | Validated. Versioned: `output/step9/cues.json`. The video with sound is rebuilt by `../Sound-workflow` |
 | Armed ship, realistic, 1080p | Dropped: only the cel look is kept |

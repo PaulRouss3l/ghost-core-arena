@@ -374,7 +374,8 @@ done
 - One footstep = 4 game sounds: sole (Eventide duel), weight and gear (marines, small arms), cloth. Hangar echo is generated.
 - Background: hydraulics, clamps, loader and metal plates placed between the steps, and a ship that takes off behind the walls (peak at 3 s).
 - Levels, files and `delay_frames` are in `scripts/sound.json`. Expected QA: 5.00 s, -23.5 LUFS (quieter than the Eradicator shot, on purpose).
-- **License**: the sounds belong to Fractal Softworks. `output/step7/` is not versioned (public repository): ask them before publishing.
+- **License**: the sounds belong to Fractal Softworks. Only `steps.json` is versioned in `output/step7/` (public repository).
+  The trailer uses our own sounds instead: `../Sound-workflow`.
 
 ---
 
@@ -399,7 +400,7 @@ trailer/Hangar-workflow/
     ├── step1/                      ← armored character model + textures
     ├── step2/                      ← hangar scenes + textures + skyboxes
     ├── step6/{faction}/            ← cel-shaded version: 6b_scene/scene_toon.blend + 2 videos
-    └── step7/{faction}/            ← videos with sound, local only
+    └── step7/{faction}/            ← steps.json, frames of the footsteps
 ```
 
 Frames and `6a_textures` are deleted once encoded (see `.gitignore`): rerun step 3 (about 8 min) or 6a + 6c (about 1 min).
