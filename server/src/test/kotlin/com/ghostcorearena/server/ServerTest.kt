@@ -56,10 +56,54 @@ class ServerTest {
     fun `other facts for a known mod set are flagged and ignored`() = test {
         val me = player("Mia")
         val right = arena.rulesets.submit(me, RulesetRequest(Fixture.PRINT, Fixture.HULLS))
-        val wrong = arena.rulesets.submit(me, RulesetRequest(Fixture.PRINT, Fixture.HULLS.map { it.copy(fleetPoints = 1) }))
+        val wrong = arena.rulesets.submit(arena.players.find(arena.players.create("Other").token)!!, RulesetRequest(Fixture.PRINT, Fixture.HULLS.map { it.copy(fleetPoints = 1) }))
         assertEquals(right, wrong)
         assertEquals(1, db.count("SELECT mismatches FROM rulesets"))
         assertEquals(1, db.count("SELECT count(*) FROM flags"))
+    }
+
+    @Test
+    fun `false facts sent first give way to the majority`() = test {
+        val print = "cd".repeat(32)
+        val facts = RulesetRequest(print, Fixture.HULLS)
+        fun newcomer(name: String) = arena.players.find(arena.players.create(name).token)!!
+        val liar = newcomer("Liar")
+        val lies = arena.rulesets.submit(liar, RulesetRequest(print, Fixture.HULLS.map { it.copy(deployPoints = 1) }))
+        // Saying it again does not count twice.
+        repeat(3) { arena.rulesets.submit(liar, RulesetRequest(print, Fixture.HULLS.map { it.copy(deployPoints = 1) })) }
+        assertEquals(lies, arena.rulesets.submit(newcomer("Mia"), facts))
+        val truth = arena.rulesets.submit(newcomer("Zoe"), facts)
+        assertTrue(truth.hulls.any { it.dp > 1 })
+        assertNotEquals(lies.version, truth.version)
+        // The game that still has the false facts must ask again.
+        val request = RunRequest(print, lies.version, "hegemony", lies.hulls.first().id, lies.hulls.map { it.id })
+        assertRefused("old_ruleset") { arena.runs.start(liar, request) }
+        arena.runs.start(liar, request.copy(version = truth.version))
+    }
+
+    @Test
+    fun `mod sets that nobody plays are forgotten`() = test {
+        player("Mia")
+        clock.days(15)
+        arena.maintenance.run()
+        assertEquals(0, db.count("SELECT count(*) FROM rulesets"))
+        Game(player("Zoe"))
+        clock.days(15)
+        arena.maintenance.run()
+        assertEquals(1, db.count("SELECT count(*) FROM rulesets"))
+    }
+
+    @Test
+    fun `mods name their factions as they like`() = test {
+        val game = Game(player("Mia"))
+        arena.runs.start(game.player, game.request.copy(faction = "Éternal Order (new)"))
+        assertRefused("bad_request") { arena.runs.start(game.player, game.request.copy(faction = "a\nb")) }
+    }
+
+    @Test
+    fun `no control characters reach the admin`() = test {
+        val hulls = Fixture.HULLS.map { it.copy(id = it.id + "\u001b[2J") }
+        assertRefused("bad_request") { arena.rulesets.submit(player("Mia"), RulesetRequest("cd".repeat(32), hulls)) }
     }
 
     @Test

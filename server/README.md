@@ -33,6 +33,9 @@ JSON, under `/v1`. Messages are in `Messages.kt`. Headers: `X-GCA-Version` (alwa
 Every call can be sent again safely after a lost answer, except `POST /players` and `POST /runs`, which would
 make a second player or Run. An unused Run costs nothing.
 
+The facts that most players sent for a mod set are the ones in use, because anyone can send false ones first. When
+they change, games that have the old ones get `old_ruleset`.
+
 Error codes the game must act on: `update_required` (426), `unknown_player` (401), `old_ruleset` and
 `unknown_ruleset` (409, send the hulls again), `wrong_cycle` (409, an earlier result is missing), `run_closed` (409),
 `too_many_requests` (429), `bad_name` (422, show the message).

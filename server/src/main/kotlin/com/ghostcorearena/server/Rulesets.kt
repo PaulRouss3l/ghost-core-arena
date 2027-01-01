@@ -17,13 +17,13 @@ import java.util.zip.GZIPOutputStream
 class Rulesets(private val db: Db, private val clock: Clock, private val players: Players, shop: String, overrides: String) {
     private val log = LoggerFactory.getLogger("Rulesets")
 
-    /** Version of the numbers that new Runs get. */
+    /** Version of our own numbers, for new Runs. What the game gets and sends back is [current]. */
     val version: String
 
     /** Both only depend on their key, so they are never stale. */
     private val shops = HashMap<String, ShopNumbers>()
     private val pools = object : LinkedHashMap<String, ShipPool>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<String, ShipPool>) = size > 50
+        override fun removeEldestEntry(eldest: Map.Entry<String, ShipPool>) = size > 20
     }
 
     init {
@@ -41,16 +41,27 @@ class Rulesets(private val db: Db, private val clock: Clock, private val players
         val hash = sha256(facts)
         return db.tx {
             val stored = db.one("SELECT facts_hash FROM rulesets WHERE fingerprint = ?", request.fingerprint) { getString(1) }
+            if (stored != hash && ShipPool.build(hulls.map { it.toFacts() }, mapOf()).size() == 0) {
+                throw ApiError(422, "no_ships", "No hull of this mod set can enter the Arena")
+            }
             if (stored == null) {
-                if (ShipPool.build(hulls.map { it.toFacts() }, mapOf()).size() == 0) {
-                    throw ApiError(422, "no_ships", "No hull of this mod set can enter the Arena")
+                if (db.one("SELECT coalesce(sum(length(facts)), 0) FROM rulesets") { getLong(1) }!! > MAX_STORED) {
+                    log.warn("No room for new mod sets")
+                    throw ApiError(503, "server_full", "The Arena cannot take new mod sets for now")
                 }
                 db.exec("INSERT INTO rulesets VALUES (?, ?, ?, 0, ?)", request.fingerprint, hash, gzip(facts), clock.millis())
                 log.info("New mod set {} with {} hulls", request.fingerprint.take(12), hulls.size)
-            } else if (stored != hash) {
-                // The first facts received stand. An admin can drop them if they turn out to be the wrong ones.
+            }
+            db.exec("INSERT OR REPLACE INTO ruleset_votes VALUES (?, ?, ?)", request.fingerprint, player.id, hash)
+            if (stored != null && stored != hash) {
+                // Anyone can compute the fingerprint of a mod set and send false facts first, so the majority decides.
+                fun votes(h: String) = db.count("SELECT count(*) FROM ruleset_votes WHERE fingerprint = ? AND facts_hash = ?", request.fingerprint, h)
                 db.exec("UPDATE rulesets SET mismatches = mismatches + 1 WHERE fingerprint = ?", request.fingerprint)
                 players.flag(player.id, "Other hull facts for mod set ${request.fingerprint.take(12)}: ${differences(request.fingerprint, hulls)}")
+                if (votes(hash) > votes(stored)) {
+                    db.exec("UPDATE rulesets SET facts_hash = ?, facts = ? WHERE fingerprint = ?", hash, gzip(facts), request.fingerprint)
+                    log.warn("Mod set {} now has the facts that most players sent", request.fingerprint.take(12))
+                }
             }
             reply(request.fingerprint)
         }
@@ -59,9 +70,13 @@ class Rulesets(private val db: Db, private val clock: Clock, private val players
     fun isKnown(fingerprint: String): Boolean =
         db.count("SELECT count(*) FROM rulesets WHERE fingerprint = ?", fingerprint) > 0
 
+    /** Changes with our numbers and with the mod set's facts. Null when the server does not know this mod set. */
+    fun current(fingerprint: String): String? =
+        db.one("SELECT facts_hash FROM rulesets WHERE fingerprint = ?", fingerprint) { "$version-${getString(1).take(8)}" }
+
     private fun reply(fingerprint: String): Ruleset {
         val pool = pool(fingerprint, version)!!
-        return Ruleset(version, numbers(version), pool.hullIds().map { id ->
+        return Ruleset(current(fingerprint)!!, numbers(version), pool.hullIds().map { id ->
             pool.get(id).let { PoolHull(it.hullId, it.variantId, it.rarity, it.dp) }
         })
     }
@@ -96,7 +111,7 @@ class Rulesets(private val db: Db, private val clock: Clock, private val players
         checkFingerprint(request.fingerprint)
         val hulls = request.hulls
         val ok = hulls.size in 1..MAX_HULLS && hulls.map { it.id }.toSet().size == hulls.size && hulls.all { h ->
-            h.rarity.isFinite() && (listOf(h.id, h.baseId) + h.tags + h.hints + h.variants).all { it.length in 1..MAX_TEXT }
+            h.rarity.isFinite() && (listOf(h.id, h.baseId) + h.tags + h.hints + h.variants).all { t -> t.length in 1..MAX_TEXT && t.none { it.isISOControl() } }
         }
         if (!ok) throw ApiError(400, "bad_request", "Bad hull list")
         return hulls.map { it.copy(tags = it.tags.distinct().sorted(), hints = it.hints.distinct().sorted()) }.sortedBy { it.id }
@@ -110,7 +125,10 @@ class Rulesets(private val db: Db, private val clock: Clock, private val players
     }
 
     companion object {
-        private const val MAX_HULLS = 10_000
+        /** Big mod lists have about 800. */
+        private const val MAX_HULLS = 4_000
+        /** Bytes of hull facts in the database: about 10,000 mod sets. */
+        private const val MAX_STORED = 500_000_000L
         private const val MAX_TEXT = 200
         private val FINGERPRINT = Regex("[0-9a-f]{64}")
 

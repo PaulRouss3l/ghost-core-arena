@@ -167,6 +167,15 @@ class Db(file: Path) : AutoCloseable {
             CREATE INDEX ghost_wins_player ON ghost_wins (player_id, at);
             CREATE INDEX ghost_wins_beaten ON ghost_wins (beaten_id)
             """,
+            """
+            CREATE TABLE ruleset_votes (
+                fingerprint TEXT NOT NULL REFERENCES rulesets ON DELETE CASCADE,
+                player_id INTEGER NOT NULL REFERENCES players ON DELETE CASCADE,
+                facts_hash TEXT NOT NULL,
+                PRIMARY KEY (fingerprint, player_id)
+            );
+            CREATE INDEX ruleset_votes_player ON ruleset_votes (player_id)
+            """,
         )
     }
 }

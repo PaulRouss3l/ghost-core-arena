@@ -16,7 +16,10 @@ services:
       - ./data:/data
     # No published port: only Caddy reaches it, through this network.
     networks: [edge]
-    mem_limit: 384m
+    mem_limit: 448m
+    # Parresia shares the two cores of this machine.
+    cpus: 1
+    pids_limit: 200
     read_only: true
     # SQLite unpacks its native library there.
     tmpfs: ["/tmp:exec,size=32m"]

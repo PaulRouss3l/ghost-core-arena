@@ -17,7 +17,10 @@ import io.ktor.server.routing.routing
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
 import kotlinx.serialization.SerializationException
 import org.slf4j.LoggerFactory
@@ -45,6 +48,21 @@ class Arena(
     private val perPlayer = Limiter(60, Duration.ofMinutes(1), clock)
     private val perAddress = Limiter(60, Duration.ofMinutes(1), clock)
     private val newPlayers = Limiter(5, Duration.ofHours(1), clock)
+    private val newPlayersPerDay = Limiter(20, Duration.ofDays(1), clock)
+
+    /** One address can hold many players, each with their own limit. */
+    private val playersOfAddress = Limiter(300, Duration.ofMinutes(1), clock)
+
+    /** Far more than anyone can play. Each of these calls leaves something in the database. */
+    private val fights = Limiter(1000, Duration.ofDays(1), clock)
+    private val newRuns = Limiter(100, Duration.ofDays(1), clock)
+
+    /** The big messages: the game sends one after an update, not at each visit. */
+    private val hullLists = Limiter(10, Duration.ofHours(1), clock)
+    private val hullListsOfAddress = Limiter(30, Duration.ofHours(1), clock)
+
+    /** Each one takes many times its size in memory while it is read. */
+    private val readingHulls = Semaphore(2)
 
     /** Mod sets take room on the disk, so one address cannot invent many. */
     private val newModSets = Limiter(20, Duration.ofDays(1), clock)
@@ -60,6 +78,7 @@ class Arena(
                         perAddress.check(call.address())
                         val name = Names.clean(call.body<NameRequest>().name)
                         newPlayers.check(call.address())
+                        newPlayersPerDay.check(call.address())
                         send(players.create(name), HttpStatusCode.Created)
                     }
                 }
@@ -67,25 +86,34 @@ class Arena(
                 post("/rulesets") {
                     call.answer {
                         val me = player(call)
-                        val request = call.body<RulesetRequest>(1_000_000)
-                        if (!rulesets.isKnown(request.fingerprint)) newModSets.check(call.address())
-                        send(rulesets.submit(me, request))
+                        hullLists.check("${me.id}")
+                        hullListsOfAddress.check(call.address())
+                        val bytes = call.bytes(1_000_000)
+                        readingHulls.withPermit {
+                            val request = parse<RulesetRequest>(bytes)
+                            if (!rulesets.isKnown(request.fingerprint)) newModSets.check(call.address())
+                            send(rulesets.submit(me, request))
+                        }
                     }
                 }
                 get("/ladder") { call.answer { send(players.ladder(player(call).id)) } }
                 post("/runs") {
-                    call.answer { send(runs.start(player(call), call.body()), HttpStatusCode.Created) }
+                    call.answer {
+                        val me = player(call)
+                        newRuns.check("${me.id}")
+                        send(runs.start(me, call.body()), HttpStatusCode.Created)
+                    }
                 }
                 post("/runs/{run}/end") { call.answer { send(runs.end(player(call), call.run())) } }
                 route("/runs/{run}/cycles/{cycle}") {
-                    post("/fleet") { call.answer { send(runs.fleet(player(call), call.run(), call.cycle(), call.body())) } }
+                    post("/fleet") { call.answer { send(runs.fleet(fighter(call), call.run(), call.cycle(), call.body())) } }
                     post("/start") {
                         call.answer { send(runs.attempt(player(call), call.run(), call.cycle(), call.body<StartRequest>().attempt)) }
                     }
                     post("/result") {
                         call.answer {
                             val result = call.body<ResultRequest>()
-                            send(runs.result(player(call), call.run(), call.cycle(), result.won, result.bot))
+                            send(runs.result(fighter(call), call.run(), call.cycle(), result.won, result.bot))
                         }
                     }
                     post("/report") {
@@ -117,6 +145,8 @@ class Arena(
         }
     }
 
+    private fun fighter(call: ApplicationCall) = player(call).also { fights.check("${it.id}") }
+
     private fun player(call: ApplicationCall): Player {
         checkVersion(call)
         val token = call.request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
@@ -126,6 +156,7 @@ class Arena(
             throw ApiError(401, "unknown_player", "Unknown player")
         }
         perPlayer.check("${player.id}")
+        playersOfAddress.check(call.address())
         return player
     }
 
@@ -146,6 +177,8 @@ private inline fun <reified T> send(value: T, status: HttpStatusCode = HttpStatu
 
 private fun send(e: ApiError) = send(ErrorReply(e.code, e.message!!), HttpStatusCode.fromValue(e.status))
 
+private const val BODY_MILLIS = 20_000L
+
 private val log = LoggerFactory.getLogger("Api")
 
 private suspend fun ApplicationCall.answer(block: suspend () -> Reply) {
@@ -164,15 +197,21 @@ private suspend fun ApplicationCall.answer(block: suspend () -> Reply) {
     else respondText(reply.body, ContentType.Application.Json, reply.status)
 }
 
-private suspend inline fun <reified T> ApplicationCall.body(max: Int = 64_000): T {
-    val bytes = receiveChannel().readBuffer(max + 1L).readByteArray()
+private suspend fun ApplicationCall.bytes(max: Int): ByteArray {
+    // Someone who sends one byte at a time must not keep the call open.
+    val bytes = withTimeoutOrNull(BODY_MILLIS) { receiveChannel().readBuffer(max + 1L).readByteArray() }
+        ?: throw ApiError(503, "too_slow", "The request took too long to arrive")
     if (bytes.size > max) throw ApiError(413, "too_large", "Request too large")
-    return try {
-        JSON.decodeFromString(bytes.decodeToString())
-    } catch (_: SerializationException) {
-        throw ApiError(400, "bad_request", "Bad request")
-    }
+    return bytes
 }
+
+private inline fun <reified T> parse(bytes: ByteArray): T = try {
+    JSON.decodeFromString(bytes.decodeToString())
+} catch (_: SerializationException) {
+    throw ApiError(400, "bad_request", "Bad request")
+}
+
+private suspend inline fun <reified T> ApplicationCall.body(): T = parse(bytes(64_000))
 
 private fun ApplicationCall.run(): String = parameters["run"]!!
 

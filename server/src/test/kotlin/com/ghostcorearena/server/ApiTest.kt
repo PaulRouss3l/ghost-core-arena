@@ -47,7 +47,7 @@ class ApiTest {
         for ((i, name) in listOf("First", "Second").withIndex()) {
             val token = join(name)
             val rules = call("POST", "/rulesets", token, hulls).read<Ruleset>()
-            assertEquals(f.arena.rulesets.version, rules.version)
+            assertEquals(f.arena.rulesets.current(Fixture.PRINT), rules.version)
             // The Run the game would have drawn. Its own Run on the server stays unused.
             val game = f.Game(f.arena.players.find(token)!!)
             val run = call("POST", "/runs", token, JSON.encodeToString(game.request)).also { assertEquals(201, it.status) }.read<RunReply>()
@@ -119,6 +119,24 @@ class ApiTest {
         assertEquals(429, call("GET", "/players/me", "guess").status)
         f.clock.forward(Duration.ofHours(1))
         join("Later")
+    }
+
+    @Test
+    fun `few hull lists per player`() = http { f ->
+        val token = join("Mia")
+        val hulls = JSON.encodeToString(RulesetRequest(Fixture.PRINT, Fixture.HULLS))
+        repeat(10) { assertEquals(200, call("POST", "/rulesets", token, hulls).status) }
+        assertEquals("too_many_requests", call("POST", "/rulesets", token, hulls).error)
+        f.clock.forward(Duration.ofHours(1))
+        assertEquals(200, call("POST", "/rulesets", token, hulls).status)
+    }
+
+    @Test
+    fun `players of one address share a limit`() = http {
+        val tokens = List(6) { i -> join("Player $i", ip = "9.9.9.$i") }
+        for (t in tokens.take(5)) repeat(60) { assertEquals(200, call("GET", "/players/me", t).status) }
+        assertEquals("too_many_requests", call("GET", "/players/me", tokens.last()).error)
+        assertEquals(200, call("GET", "/players/me", tokens.last(), ip = "9.9.9.9").status)
     }
 
     @Test

@@ -36,19 +36,21 @@ class Runs(
     fun start(player: Player, request: RunRequest): RunReply = db.tx {
         Rulesets.checkFingerprint(request.fingerprint)
         checkId(request.faction)
-        if (request.version != rulesets.version) throw ApiError(409, "old_ruleset", "The Arena's numbers have changed")
-        val ships = rulesets.pool(request.fingerprint, request.version) ?: throw unknownRuleset()
+        val current = rulesets.current(request.fingerprint) ?: throw unknownRuleset()
+        if (request.version != current) throw ApiError(409, "old_ruleset", "The Arena's numbers have changed")
+        val version = rulesets.version
+        val ships = rulesets.pool(request.fingerprint, version)!!
         if (db.count("SELECT count(*) FROM runs WHERE player_id = ? AND state <> 'CLOSED'", player.id) >= MAX_OPEN_RUNS) {
             throw ApiError(409, "too_many_runs", "Too many Runs in progress")
         }
         // Ids that are not in the pool are not worth storing: the Run is unrated anyway.
         val pool = request.pool.distinct().filter { ships.get(it) != null }
-        val problems = startProblems(request, pool, ships, rulesets.shop(request.version))
+        val problems = startProblems(request, pool, ships, rulesets.shop(version))
         if (problems.isNotEmpty()) players.flag(player.id, "Run refused for Rating: $problems")
         val id = randomId(16)
         db.exec(
             "INSERT INTO runs (id, player_id, fingerprint, version, faction, starting_hull, pool, rated, active_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            id, player.id, request.fingerprint, request.version, request.faction,
+            id, player.id, request.fingerprint, version, request.faction,
             request.startingHull.take(200), pool.joinToString("\n"), problems.isEmpty(), clock.millis(),
         )
         reply(find(id)!!)
@@ -275,7 +277,8 @@ class Runs(
         private const val K = 16
         private val RATING_WINDOWS = listOf(100.0, 200.0, 400.0, 1e9)
         private val PERSONALITIES = setOf("timid", "cautious", "steady", "aggressive", "reckless")
-        private val ID = Regex("[A-Za-z0-9_.-]{1,100}")
+        /** Mods name their factions and skills as they like. */
+        private val ID = Regex("[^\\p{Cntrl}]{1,100}")
 
         fun expected(mine: Double, theirs: Double): Double = 1 / (1 + 10.0.pow((theirs - mine) / 400))
     }

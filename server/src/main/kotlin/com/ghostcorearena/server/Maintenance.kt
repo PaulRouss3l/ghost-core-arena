@@ -25,6 +25,7 @@ class Maintenance(private val db: Db, private val clock: Clock, private val runs
         val gone = db.rows("SELECT id FROM players WHERE seen_at < ?", ago(PLAYER_DAYS)) { getLong(1) }
         gone.forEach { players.delete(it) }
         db.exec("DELETE FROM rulesets WHERE used_at < ?", ago(PLAYER_DAYS))
+        db.exec("DELETE FROM rulesets WHERE used_at < ? AND fingerprint NOT IN (SELECT fingerprint FROM runs)", ago(UNUSED_RULESET_DAYS))
         if (closed + fleets + gone.size > 0) {
             log.info("Closed {} idle Runs, deleted {} old Ghost Fleets and {} inactive players", closed, fleets, gone.size)
         }
@@ -50,6 +51,7 @@ class Maintenance(private val db: Db, private val clock: Clock, private val runs
         const val IDLE_RUN_DAYS = 15L
         const val FLEET_DAYS = 90L
         const val PLAYER_DAYS = 183L
+        const val UNUSED_RULESET_DAYS = 14L
         const val BACKUPS = 14
     }
 }

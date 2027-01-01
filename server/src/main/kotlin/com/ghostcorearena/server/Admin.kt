@@ -52,7 +52,8 @@ class Admin(private val db: Db, private val players: Players, private val print:
     }
 
     private fun list(sql: String, vararg args: Any?): Boolean {
-        db.rows(sql, *args) { print("${getLong(1)}  ${getString(2)}  ${Instant.ofEpochMilli(getLong(3))}") }
+        // Some of this text comes from players, and control characters can take over a terminal.
+        db.rows(sql, *args) { print("${getLong(1)}  ${getString(2).filterNot { it.isISOControl() }}  ${Instant.ofEpochMilli(getLong(3))}") }
         return true
     }
 

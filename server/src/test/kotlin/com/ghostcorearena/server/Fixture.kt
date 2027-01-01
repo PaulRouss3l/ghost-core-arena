@@ -52,7 +52,7 @@ class Fixture : AutoCloseable {
         private val starting = ships.pickStartingShip(ships.hullIds(), random)
         private val pool: ShipPool = ships.drawForRun(starting, listOf(), rules, random)
         private val bot = BotPlayer(starting, rules, pool, listOf("helmsmanship", "target_analysis", "point_defense", "gunnery_implants", "combat_endurance"), random)
-        val request = RunRequest(PRINT, arena.rulesets.version, "hegemony", starting.hullId, pool.hullIds())
+        val request = RunRequest(PRINT, arena.rulesets.current(PRINT)!!, "hegemony", starting.hullId, pool.hullIds())
         val id = arena.runs.start(player, request).id
         var cycle = 0
 
