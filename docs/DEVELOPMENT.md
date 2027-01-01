@@ -34,7 +34,9 @@ adapted for **Linux** and Starsector **0.98a** (bundled Zulu JDK 17).
 | `build.sh` | Compile `src/` → `jars/GhostCoreArena.jar`, then validate (`--strict` for releases) |
 | `src/com/ghostcorearena/rules/` | The Run's rules, shared with the server: no game API there |
 | `docs/SMOKE_TEST.md` | Manual checks in the game for the current milestone |
-| `test/`, `test.sh` | Unit tests of the rules (`./test.sh`) and a simulation of bot Runs (`--sim`) |
+| `test/`, `test.sh` | Unit tests of the rules (`./test.sh`) and a simulation of bot Runs (`--sim`), and leads on hulls too good for their price (`--hulls`). `--online` runs the network code against a real local server |
+| `scripts/save_residue.py` | Lists what the mod left in a save, to test its removal |
+| `server/` | The online server, in Kotlin: see its [README](../server/README.md). Tests: `server/gradle.sh test` |
 | `tools/` | Build/validate/log-scan/package scripts vendored from the starsector-modding skill (`tools/UPSTREAM.md`) |
 | `ghost_core_arena.version` | Version Checker file (hosted raw from GitHub `main`) |
 | `run.sh` | Launch the game from the install dir with a debug agent on `:5005` |
@@ -49,6 +51,13 @@ adapted for **Linux** and Starsector **0.98a** (bundled Zulu JDK 17).
   the game, attaches to `:5005`. Set breakpoints in `src/` and they hit.
 - **Run without debugging:** `./run.sh`. It renders on the NVIDIA card (PRIME offload) because the Intel
   iGPU hangs the desktop; `GCA_IGPU=1 ./run.sh` keeps the iGPU.
+
+## Online play on a local server
+
+1. `server/gradle.sh run` in one terminal: a server on `http://127.0.0.1:8080`, data in `server/data`.
+2. `GCA_SERVER=http://127.0.0.1:8080 ./run.sh` in another. Only an address starting with `http://127.0.0.1:` is taken.
+   The game then keeps its account apart, in `saves/common/gca_local_account.json.data`.
+3. A second player: move that file away, and play online again under another name. Put it back to return to the first.
 
 ## Adjusting paths
 

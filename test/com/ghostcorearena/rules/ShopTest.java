@@ -55,6 +55,20 @@ class ShopTest {
     }
 
     @Test
+    void aHigherTierEarnsMore() {
+        state.xp = rules.xpFor(5) - rules.xpPerCycle;
+        state.fragments = 0;
+        assertEquals(4, shop.tier());
+        // The free XP of the new Cycle counts first.
+        shop.nextCycle();
+        assertEquals(13, state.fragments);
+        state.xp = rules.xpFor(6);
+        state.fragments = 0;
+        shop.nextCycle();
+        assertEquals(14, state.fragments);
+    }
+
+    @Test
     void freeXpReachesTheTiersAtTheDesignedCycles() {
         int[] tierAtCycle = {1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4};
         for (int i = 0; i < tierAtCycle.length; i++) {
@@ -223,8 +237,8 @@ class ShopTest {
         int[] five = {2, 3, 5, 7, 10};
         int[] sell = {1, 1, 2, 3, 5};
         assertThrows(IllegalArgumentException.class, () -> new ShopRules(10, 5, 1, 5, 2, 4, 4, 6, 2, five, sell,
-                new int[] {0}, new int[] {15}, new int[] {4}, new int[][] {{70, 20, 0, 0, 0}}));
+                new int[] {0}, new int[] {15}, new int[] {0}, new int[] {4}, new int[][] {{70, 20, 0, 0, 0}}));
         assertThrows(IllegalArgumentException.class, () -> new ShopRules(10, 5, 1, 5, 2, 4, 4, 6, 2, five, five,
-                new int[] {0}, new int[] {15}, new int[] {4}, new int[][] {{70, 30, 0, 0, 0}}));
+                new int[] {0}, new int[] {15}, new int[] {0}, new int[] {4}, new int[][] {{70, 30, 0, 0, 0}}));
     }
 }

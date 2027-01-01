@@ -1,0 +1,3 @@
+# Hulls whose Rarity or variant we decide by hand (ADR 0001). A change makes a new version of the numbers;
+# Runs already started keep the old one. Empty columns keep the formula's answer.
+# hull;rarity (COMMON UNCOMMON RARE EPIC LEGENDARY, or EXCLUDE);variant

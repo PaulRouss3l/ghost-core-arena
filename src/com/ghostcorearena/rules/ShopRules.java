@@ -25,13 +25,15 @@ public final class ShopRules implements Serializable {
     /** Per Tier. */
     private final int[] tierXp;
     private final int[] dpLimit;
+    /** Fragments per Cycle on top of {@link #income}. Null in Runs of the first test versions. */
+    private final int[] tierIncome;
     private final int[] offers;
     /** Per Tier, then per Rarity, in percent. */
     private final int[][] odds;
 
     public ShopRules(int income, int carryOver, int rerollCost, int benchSize, int xpPerCycle, int xpBought,
                      int xpCost, int poolSize, int poolFromFaction, int[] price, int[] sell, int[] tierXp,
-                     int[] dpLimit, int[] offers, int[][] odds) {
+                     int[] dpLimit, int[] tierIncome, int[] offers, int[][] odds) {
         this.income = income;
         this.carryOver = carryOver;
         this.rerollCost = rerollCost;
@@ -45,6 +47,7 @@ public final class ShopRules implements Serializable {
         this.sell = sell.clone();
         this.tierXp = tierXp.clone();
         this.dpLimit = dpLimit.clone();
+        this.tierIncome = tierIncome.clone();
         this.offers = offers.clone();
         this.odds = new int[odds.length][];
         for (int i = 0; i < odds.length; i++) this.odds[i] = odds[i].clone();
@@ -59,11 +62,12 @@ public final class ShopRules implements Serializable {
         require(poolFromFaction >= 0 && poolSize > 0 && poolFromFaction <= poolSize, "bad Run Pool size");
         require(price.length == classes && sell.length == classes, "one price and one sell value per Rarity");
         require(tiers > 0 && tierXp[0] == 0, "Tier 1 needs no XP");
-        require(dpLimit.length == tiers && offers.length == tiers && odds.length == tiers, "one entry per Tier");
+        require(dpLimit.length == tiers && tierIncome.length == tiers && offers.length == tiers && odds.length == tiers, "one entry per Tier");
         for (int r = 0; r < classes; r++) {
             require(sell[r] >= 0 && sell[r] < price[r], "selling must lose Fragments");
         }
         for (int t = 0; t < tiers; t++) {
+            require(tierIncome[t] >= (t == 0 ? 0 : tierIncome[t - 1]), "income must not shrink with the Tier");
             require(t == 0 || (tierXp[t] > tierXp[t - 1] && dpLimit[t] >= dpLimit[t - 1]), "Tiers must grow");
             require(dpLimit[t] > 0 && offers[t] > 0 && odds[t].length == classes, "bad Tier " + (t + 1));
             int sum = 0;
@@ -85,6 +89,7 @@ public final class ShopRules implements Serializable {
                 new int[] {1, 1, 2, 3, 5},
                 new int[] {0, 4, 12, 24, 40, 60},
                 new int[] {15, 25, 40, 60, 85, 120},
+                new int[] {0, 0, 1, 2, 3, 4},
                 new int[] {4, 4, 5, 5, 6, 6},
                 new int[][] {
                     {70, 30, 0, 0, 0},
@@ -112,6 +117,11 @@ public final class ShopRules implements Serializable {
 
     public int dpLimit(int tier) {
         return dpLimit[tier - 1];
+    }
+
+    /** Fragments at the start of a Cycle that opens at this Tier. */
+    public int income(int tier) {
+        return income + (tierIncome == null ? 0 : tierIncome[tier - 1]);
     }
 
     public int offers(int tier) {

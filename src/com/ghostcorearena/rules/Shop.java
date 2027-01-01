@@ -101,12 +101,12 @@ public final class Shop {
 
     // Time
 
-    /** Opens the next Cycle's Shop: carry-over, income, XP and new Offers. Frozen Offers stay. */
+    /** Opens the next Cycle's Shop: XP, carry-over, the income of the Tier it gives, and new Offers. Frozen Offers stay. */
     public void nextCycle() {
         requireAllowed(pending());
         state.cycle++;
-        state.fragments = Math.min(state.fragments, rules.carryOver) + rules.income;
         if (state.cycle > 1) state.xp += rules.xpPerCycle;
+        state.fragments = Math.min(state.fragments, rules.carryOver) + rules.income(tier());
         rollOffers();
     }
 

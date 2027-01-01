@@ -1,4 +1,6 @@
 {
+	# true: the next save you load is made ready for removing the mod. See the README.
+	"gca_prepareRemoval": false,
 	"graphics": {
 		"intel": {
 			"gca_arena_icon": "graphics/icons/cargo/ai_core_alpha.png"

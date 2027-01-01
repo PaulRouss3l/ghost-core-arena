@@ -33,12 +33,12 @@ _Avoid_: lock, reserve
 
 **Shop Tier**
 The Shop's level. It rises a little every Cycle, and the player can pay Fragments to raise it
-faster. A higher Tier offers rarer ships more often and raises the DP Limit.
+faster. A higher Tier offers rarer ships more often, raises the DP Limit and, from Tier 3, the income.
 _Avoid_: shop level, tavern tier
 
 **Star Level**
 A ship's Merge rank: ★1 base ship, ★2 from three ★1 (carries a level-2 officer), ★3 from three ★2
-(carries a new level-5 officer).
+(carries a new level-5 officer). Each one also makes the ship itself tougher and its weapons stronger.
 _Avoid_: rank, tier, grade
 
 **Rarity**
@@ -75,8 +75,8 @@ A merged ship counts the same as one unmerged copy, whatever its Star Level.
 _Avoid_: fleet cap, budget
 
 **Ghost Core Fragment**
-The Run's currency, spent in the Shop. Only exists inside a Run. Every Cycle grants the same amount,
-win or lose, and only a few unspent Fragments carry over.
+The Run's currency, spent in the Shop. Only exists inside a Run. Every Cycle grants an amount set by
+the Shop Tier, win or lose, and only a few unspent Fragments carry over.
 _Avoid_: credits, gold, points
 
 **Ghost Fleet**

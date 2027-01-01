@@ -6,32 +6,30 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.lwjgl.input.Keyboard;
-
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.CustomVisualDialogDelegate;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.campaign.ids.Personalities;
-import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.LabelAPI;
-import com.fs.starfarer.api.ui.PositionAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipCreator;
 import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipLocation;
 import com.fs.starfarer.api.util.Misc;
 import com.ghostcorearena.rules.Offer;
+import com.ghostcorearena.rules.Officer;
 import com.ghostcorearena.rules.PoolShip;
 import com.ghostcorearena.rules.Rarity;
 import com.ghostcorearena.rules.Refusal;
 import com.ghostcorearena.rules.RunShip;
 import com.ghostcorearena.rules.ShipPool;
 import com.ghostcorearena.rules.Shop;
+import com.ghostcorearena.rules.StarBonus;
 import com.ghostcorearena.run.ArenaRun;
 import com.ghostcorearena.run.RunManager;
 
@@ -44,7 +42,6 @@ public final class RunScreen implements CustomVisualDialogDelegate {
     public static final float HEIGHT = 660f;
 
     static final Color GOLD = new Color(255, 215, 94);
-    private static final Color BACKGROUND = new Color(4, 8, 11);
     private static final Color ROW = new Color(12, 27, 35);
     private static final Color ROW_FROZEN = new Color(18, 54, 76);
     private static final Color MERGE = new Color(42, 33, 6);
@@ -75,7 +72,10 @@ public final class RunScreen implements CustomVisualDialogDelegate {
     private final ArenaRun run;
     private final Shop shop;
     private final List<String> officerSkills;
-    private final Runnable onClose;
+    /** What the header says about the network. */
+    private final String status;
+    private final Runnable onPause;
+    private final Runnable onFight;
     private final Map<String, FleetMemberAPI> pictures = new HashMap<>();
 
     private CustomPanelAPI root;
@@ -89,32 +89,18 @@ public final class RunScreen implements CustomVisualDialogDelegate {
     /** Rebuild on the next frame: the click that asked for it comes from a panel about to be removed. */
     private boolean dirty;
     private boolean closed;
+    private boolean fight;
 
-    private final CustomUIPanelPlugin rootPlugin = new CustomUIPanelPlugin() {
-        /** The game's visual dialog is see-through. */
-        private final Box background = new Box(RunScreen.this::press).fill(BACKGROUND);
+    private final Backdrop backdrop = new Backdrop(this::press, this::close);
 
-        @Override public void positionChanged(PositionAPI position) { background.positionChanged(position); }
-        @Override public void renderBelow(float alphaMult) { background.renderBelow(alphaMult); }
-        @Override public void render(float alphaMult) {}
-        @Override public void advance(float amount) {}
-        @Override public void buttonPressed(Object id) { press(String.valueOf(id)); }
-
-        @Override
-        public void processInput(List<InputEventAPI> events) {
-            for (InputEventAPI e : events) {
-                if (e.isConsumed() || !e.isKeyDownEvent() || e.getEventValue() != Keyboard.KEY_ESCAPE) continue;
-                e.consume();
-                close();
-            }
-        }
-    };
-
-    public RunScreen(ArenaRun run, List<String> officerSkills, Runnable onClose) {
+    /** One of {@code onPause} and {@code onFight} runs once the screen is closed. */
+    public RunScreen(ArenaRun run, List<String> officerSkills, String status, Runnable onPause, Runnable onFight) {
         this.run = run;
         this.shop = RunManager.shop(run);
         this.officerSkills = officerSkills;
-        this.onClose = onClose;
+        this.status = status;
+        this.onPause = onPause;
+        this.onFight = onFight;
     }
 
     // Clicks
@@ -135,7 +121,12 @@ public final class RunScreen implements CustomVisualDialogDelegate {
                 if (shop.whyNotReroll() == null) shop.reroll();
                 break;
             case "cycle":
-                if (shop.pendingMerge() == null) shop.nextCycle();
+                if (shop.pendingMerge() == null && run.serverId == null) shop.nextCycle();
+                break;
+            case "fight":
+                if (shop.pendingMerge() != null) break;
+                fight = true;
+                close();
                 break;
             case "pool": showPool = !showPool; break;
             case "officer": chooseOfficer(argument); break;
@@ -223,7 +214,8 @@ public final class RunScreen implements CustomVisualDialogDelegate {
         Color h = Misc.getHighlightColor();
         TooltipMakerAPI ui = content.createUIElement(WIDTH - 20f, TOP - 6f, false);
         ui.addTitle("Ghost Core Arena");
-        ui.addPara("Run Cycle %s     Wins %s / 10     Losses %s / 3     Fragments %s", 6f, h, "" + run.shop.cycle,
+        ui.addPara("Run Cycle %s     Wins %s / " + RunManager.WINS + "     Losses %s / "
+                + RunManager.LOSSES + "     Fragments %s     " + status, 6f, h, "" + run.shop.cycle,
                 "" + run.wins, "" + run.losses, "" + run.shop.fragments);
         content.addUIElement(ui).inTL(LEFT, 6f);
     }
@@ -235,14 +227,23 @@ public final class RunScreen implements CustomVisualDialogDelegate {
         boolean last = tier == run.rules.tiers();
         int from = run.rules.xpFor(tier);
         int to = last ? from : run.rules.xpFor(tier + 1);
-        ui.addPara(last ? "Shop Tier %s (highest)" : "Shop Tier %s     XP %s / " + to, 8f, Misc.getHighlightColor(),
-                "" + tier, "" + run.shop.xp);
+        if (last) {
+            ui.addPara("Shop Tier %s (highest)     Income %s", 8f, Misc.getHighlightColor(), "" + tier,
+                    "" + run.rules.income(tier));
+        } else {
+            ui.addPara("Shop Tier %s     XP %s / " + to + "     Income %s", 8f, Misc.getHighlightColor(), "" + tier,
+                    "" + run.shop.xp, "" + run.rules.income(tier));
+        }
         float share = last ? 1f : (run.shop.xp - from) / (float) (to - from);
         CustomPanelAPI bar = content.createCustomPanel(COLUMN - 10f, 6f,
                 new Box(this::press).fill(BAR_BACK).bar(BAR, share));
         ui.addCustom(bar, 4f);
         ButtonAPI xp = button(ui, "+" + run.rules.xpBought + " XP (" + run.rules.xpCost + ")", "xp", 120f, 8f,
                 shop.whyNotBuyXp());
+        if (shop.whyNotBuyXp() == null) {
+            tooltip(ui, "Shop Tier " + (tier + 1) + ": DP Limit " + run.rules.dpLimit(tier + 1) + ", "
+                    + run.rules.income(tier + 1) + " Fragments per Cycle from the next one, and rarer ships.");
+        }
         ButtonAPI reroll = button(ui, "Reroll (" + run.rules.rerollCost + ")", "reroll", 120f, 0f,
                 shop.whyNotReroll());
         reroll.getPosition().rightOfTop(xp, 8f);
@@ -313,8 +314,9 @@ public final class RunScreen implements CustomVisualDialogDelegate {
                 .stars(s.stars, COLUMN - 60f, 10f));
         TooltipMakerAPI ui = banner.createUIElement(COLUMN - 20f, 290f, false);
         ui.addTitle("Merge: " + GameNames.hull(s.hullId), GOLD);
-        ui.addPara("Three copies become one stronger ship. A level %s officer takes command. Choose how they fight:",
-                8f, GOLD, s.stars == 2 ? "2" : "5");
+        ui.addPara("Three copies become one stronger ship: %s hull, armor and flux, %s damage. A level %s officer takes "
+                + "command. Choose how they fight:", 8f, GOLD, "+" + StarBonus.toughness(s.stars) + "%",
+                "+" + StarBonus.damage(s.stars) + "%", "" + Officer.levelFor(s.stars));
         for (String[] p : PERSONALITIES) {
             ui.addButton(GameNames.personality(p[0]), "officer:" + p[0], 130f, 24f, 12f);
             ui.addPara(p[1], Misc.getGrayColor(), 2f);
@@ -390,12 +392,11 @@ public final class RunScreen implements CustomVisualDialogDelegate {
 
         TooltipMakerAPI ui = content.createUIElement(COLUMN, FOOTER, false);
         ButtonAPI leave = ui.addButton("Pause the Run", "close", 140f, 26f, 2f);
-        ButtonAPI fight = ui.addButton("Fight", "fight:0", 140f, 26f, 0f);
-        fight.setEnabled(false);
-        fight.setShowTooltipWhileInactive(true);
-        tooltip(ui, "Fights are not in this version yet.");
+        ButtonAPI fight = button(ui, "Fight", "fight", 140f, 0f,
+                shop.pendingMerge() == null ? null : Refusal.MERGE_PENDING);
         fight.getPosition().rightOfTop(leave, 8f);
-        if (Global.getSettings().isDevMode()) {
+        // It skips a fight, which the server would not accept.
+        if (Global.getSettings().isDevMode() && run.serverId == null) {
             ButtonAPI next = button(ui, "Next Cycle (dev)", "cycle", 150f, 0f,
                     shop.pendingMerge() == null ? null : Refusal.MERGE_PENDING);
             next.getPosition().rightOfTop(fight, 8f);
@@ -444,7 +445,7 @@ public final class RunScreen implements CustomVisualDialogDelegate {
 
     @Override
     public CustomUIPanelPlugin getCustomPanelPlugin() {
-        return rootPlugin;
+        return backdrop;
     }
 
     @Override
@@ -461,6 +462,6 @@ public final class RunScreen implements CustomVisualDialogDelegate {
 
     @Override
     public void reportDismissed(int option) {
-        onClose.run();
+        (fight ? onFight : onPause).run();
     }
 }

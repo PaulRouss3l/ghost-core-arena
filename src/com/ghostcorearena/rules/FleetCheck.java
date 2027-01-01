@@ -45,8 +45,20 @@ public final class FleetCheck {
             spent += rules.copiesPrice(p.rarity, s.stars);
         }
         if (dp > rules.dpLimit(tier)) problems.add(Problem.OVER_DP_LIMIT);
-        if (spent > (long) rules.income * cycle + rules.price(starting)) problems.add(Problem.OVER_BUDGET);
+        if (spent > mostIncome(cycle, tier, rules) + rules.price(starting)) problems.add(Problem.OVER_BUDGET);
         return problems;
+    }
+
+    /** Fragments earned by someone who reaches this Tier as early as possible, with everything spent on XP. */
+    private static long mostIncome(int cycle, int tier, ShopRules rules) {
+        long earned = rules.income(1);
+        for (int c = 2; c <= cycle; c++) {
+            // Selling ships gives back less than they cost, except for the starting one, which was free.
+            long purchases = (earned + rules.price(Rarity.LEGENDARY)) / rules.xpCost;
+            long xp = purchases * rules.xpBought + (long) rules.xpPerCycle * (c - 1);
+            earned += rules.income(Math.min(tier, rules.tierAt((int) Math.min(xp, Integer.MAX_VALUE))));
+        }
+        return earned;
     }
 
     /** Fragments that must have gone into XP to reach this Tier by this Cycle. */

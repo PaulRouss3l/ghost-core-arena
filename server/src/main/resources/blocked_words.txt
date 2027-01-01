@@ -1,0 +1,30 @@
+# Words refused in player names, compared after undoing usual letter swaps (4 = a, 3 = e, ...).
+# "=word" only matches a whole word, for those that also hide inside harmless ones.
+=admin
+=administrator
+=moderator
+=cunt
+=fag
+=nazi
+=rape
+=rapist
+=spic
+=kike
+=coon
+=chink
+=paki
+=pute
+=pd
+=hitler
+faggot
+fuck
+nigger
+nigga
+heilhitler
+tranny
+wetback
+encule
+negre
+bougnoule
+youpin
+salope
