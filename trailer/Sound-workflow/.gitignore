@@ -1,5 +1,0 @@
-__pycache__/
-# only validated files are versioned, add them here with !
-/output/**
-!/output/**/
-!/output/step3/trailer_1080p_sound.mp4
