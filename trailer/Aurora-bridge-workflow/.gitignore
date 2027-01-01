@@ -1,8 +1,0 @@
-__pycache__/
-*.blend1
-# only validated files are versioned, add them here with !
-/output/**
-!/output/**/
-!/output/step2/2b_bridge/aurora_bridge.blend
-!/output/step3/3a_shot/aurora_bridge_shot.blend
-!/output/step3/aurora_bridge_shot_1080p.mp4

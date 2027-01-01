@@ -1,9 +1,0 @@
-__pycache__/
-# only validated files are versioned, add them here with !
-/output/**
-!/output/**/
-!/output/step1/helm_s2.png
-!/output/step2/2b_logo/logo.blend
-!/output/step2/2c_export/*.png
-!/output/step3/3a_anim/logo_anim.blend
-!/output/step3/logo_1080p.mp4

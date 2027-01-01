@@ -13,3 +13,4 @@ __pycache__/
 /server/**/.gradle/
 /server/.kotlin/
 /server/data/
+/trailer/
