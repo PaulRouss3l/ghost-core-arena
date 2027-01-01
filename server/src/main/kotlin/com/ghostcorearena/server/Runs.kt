@@ -21,6 +21,7 @@ class Runs(
     private val random: RandomGenerator,
     private val players: Players,
     private val rulesets: Rulesets,
+    private val balance: Balance = Balance(db),
 ) {
     private class Run(
         val id: String, val playerId: Long, val fingerprint: String, val version: String, val faction: String,
@@ -29,7 +30,7 @@ class Runs(
     )
 
     private class Fight(
-        val cycle: Int, val ghostId: Long?, val ghostPlayer: Long?, val problems: List<String>, val attempts: Int,
+        val cycle: Int, val fleetId: Long?, val ghostId: Long?, val ghostPlayer: Long?, val problems: List<String>, val attempts: Int,
         val lastAttempt: String?, val won: Boolean?,
     )
 
@@ -84,15 +85,16 @@ class Runs(
 
         val ghost = match(player, run, cycle)
         // Recorded after the draw. A player never meets their own fleets anyway.
-        if (rated) {
+        val recorded = if (!rated) null else {
             db.exec(
                 "INSERT INTO fleets (player_id, fingerprint, cycle, rating, faction, fleet, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 player.id, run.fingerprint, cycle, player.rating, run.faction, JSON.encodeToString(request.fleet), clock.millis(),
             )
+            db.lastId()
         }
         db.exec(
-            "INSERT INTO fights (run_id, cycle, ghost_id, ghost_player, ghost_rating, problems) VALUES (?, ?, ?, ?, ?, ?)",
-            run.id, cycle, ghost?.id, ghost?.playerId, ghost?.rating, problems.joinToString(","),
+            "INSERT INTO fights (run_id, cycle, fleet_id, ghost_id, ghost_player, ghost_rating, problems) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            run.id, cycle, recorded, ghost?.id, ghost?.playerId, ghost?.rating, problems.joinToString(","),
         )
         db.exec("UPDATE runs SET rated = ?, active_at = ? WHERE id = ?", rated, clock.millis(), run.id)
         reply(find(run.id)!!, fight(run, cycle)!!)
@@ -145,9 +147,24 @@ class Runs(
                 db.exec("UPDATE fights SET ghost_id = NULL, ghost_player = NULL, ghost_rating = NULL WHERE run_id = ? AND cycle = ?", run.id, cycle)
                 fight = fight(run, cycle)!!
             }
+            tally(run, fight, won)
             decide(run, fight, won)
         }
         reply(find(run.id)!!, fight(run, cycle)!!)
+    }
+
+    /** Only for fights that were played: one lost to interruptions says nothing about the fleets. */
+    private fun tally(run: Run, fight: Fight, won: Boolean) {
+        fun count(fleetId: Long?, side: Balance.Side, won: Boolean) {
+            if (fleetId == null) return
+            db.one("SELECT faction, fleet FROM fleets WHERE id = ?", fleetId) { getString(1) to getString(2) }?.let { (faction, fleet) ->
+                balance.count(run.version, side, fight.cycle, faction, JSON.decodeFromString(fleet), won)
+            }
+        }
+        // Without our own fleet, the Run may be a cheater's.
+        if (fight.fleetId == null) return
+        count(fight.fleetId, if (fight.ghostPlayer == null) Balance.Side.PLAYER_VS_BOT else Balance.Side.PLAYER_VS_GHOST, won)
+        count(fight.ghostId, Balance.Side.GHOST_VS_PLAYER, !won)
     }
 
     private fun decide(run: Run, fight: Fight, won: Boolean) {
@@ -236,7 +253,7 @@ class Runs(
     private fun fight(run: Run, cycle: Int): Fight? =
         db.one("SELECT * FROM fights WHERE run_id = ? AND cycle = ?", run.id, cycle) {
             Fight(
-                cycle, nullable { getLong("ghost_id") }, nullable { getLong("ghost_player") },
+                cycle, nullable { getLong("fleet_id") }, nullable { getLong("ghost_id") }, nullable { getLong("ghost_player") },
                 getString("problems").split(",").filter { it.isNotEmpty() }, getInt("attempts"),
                 getString("last_attempt"), nullable { getBoolean("won") },
             )

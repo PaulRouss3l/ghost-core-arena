@@ -176,6 +176,20 @@ class Db(file: Path) : AutoCloseable {
             );
             CREATE INDEX ruleset_votes_player ON ruleset_votes (player_id)
             """,
+            """
+            ALTER TABLE fights ADD COLUMN fleet_id INTEGER REFERENCES fleets ON DELETE SET NULL;
+            CREATE INDEX fights_fleet ON fights (fleet_id);
+            CREATE TABLE tallies (
+                version TEXT NOT NULL REFERENCES numbers,
+                side TEXT NOT NULL,
+                cycle INTEGER NOT NULL,
+                kind TEXT NOT NULL,
+                id TEXT NOT NULL,
+                fights INTEGER NOT NULL,
+                wins INTEGER NOT NULL,
+                PRIMARY KEY (version, kind, id, side, cycle)
+            ) WITHOUT ROWID
+            """,
         )
     }
 }

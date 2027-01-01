@@ -169,6 +169,54 @@ class ServerTest {
     }
 
     @Test
+    fun `totals for the balance`() = test {
+        fun fights(side: String, kind: String = "ALL") =
+            db.count("SELECT coalesce(sum(fights), 0) FROM tallies WHERE side = ? AND kind = ?", side, kind)
+        fun wins(side: String) = db.count("SELECT coalesce(sum(wins), 0) FROM tallies WHERE side = ? AND kind = 'ALL'", side)
+        val mia = Game(player("Mia"))
+        mia.play(true)
+        assertEquals(1, fights("PLAYER_VS_BOT"))
+        assertEquals(1, wins("PLAYER_VS_BOT"))
+
+        // A lost answer sent again does not count twice, and both fleets of a fight count.
+        val zoe = Game(player("Zoe"))
+        zoe.play(false)
+        zoe.result(false)
+        assertEquals(1, fights("PLAYER_VS_GHOST"))
+        assertEquals(0, wins("PLAYER_VS_GHOST"))
+        assertEquals(1, wins("GHOST_VS_PLAYER"))
+        assertEquals(1, fights("GHOST_VS_PLAYER", "FACTION"))
+
+        // Lost to interruptions: nobody fought.
+        mia.send()
+        repeat(3) { arena.runs.attempt(mia.player, mia.id, 2, "attempt-$it") }
+        assertEquals(1, fights("PLAYER_VS_BOT"))
+
+        arena.players.delete(mia.player.id)
+        assertEquals(1, fights("PLAYER_VS_BOT"))
+    }
+
+    @Test
+    fun `balance report`() = test {
+        val version = arena.rulesets.version
+        val balance = Balance(db)
+        fun fleet(hull: String) = Fleet(listOf(FleetShip(hull, 1), FleetShip(hull, 2)), 0)
+        // The strong hull only comes late, when everyone loses more: raw wins would hide it.
+        repeat(100) { balance.count(version, Balance.Side.PLAYER_VS_BOT, 1, "hegemony", fleet("early"), it < 90) }
+        repeat(100) { balance.count(version, Balance.Side.PLAYER_VS_BOT, 9, "hegemony", fleet("weak"), it < 20) }
+        repeat(100) { balance.count(version, Balance.Side.PLAYER_VS_BOT, 9, "hegemony", fleet("strong"), it < 60) }
+        val out = mutableListOf<String>()
+        val admin = Admin(db, arena.players) { out += it }
+        assertTrue(admin.run(listOf("balance")))
+        fun row(hull: String) = out.single { it.startsWith("$hull ") }.split(Regex(" +"))
+        assertEquals(listOf("strong", "100", "33.3%", "60.0%", "+20.0%", "9.8%", "*"), row("strong"))
+        assertEquals("+0.0%", row("early")[4])
+        assertEquals("-20.0%", row("weak")[4])
+        assertTrue(admin.run(listOf("balance", version)))
+        assertFalse(admin.run(listOf("balance", "nope")))
+    }
+
+    @Test
     fun `admin commands`() = test {
         val out = StringBuilder()
         val admin = Admin(db, arena.players) { out.appendLine(it) }

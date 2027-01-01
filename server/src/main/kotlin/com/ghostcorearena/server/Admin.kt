@@ -12,6 +12,7 @@ class Admin(private val db: Db, private val players: Players, private val print:
     }
 
     private fun command(args: List<String>): Boolean = when (args[0] to args.size) {
+        "balance" to 1, "balance" to 2 -> Balance(db).print(args.getOrNull(1), print)
         "stats" to 1 -> {
             for (t in listOf("players", "runs", "fights", "fleets", "rulesets")) print("$t: ${db.count("SELECT count(*) FROM $t")}")
             true
@@ -71,6 +72,7 @@ class Admin(private val db: Db, private val players: Players, private val print:
     private companion object {
         val USAGE = """
             stats                  how much of everything there is
+            balance [version]      how often each hull, faction and Star Level wins, for one version of the numbers
             find <text>            players whose name has this text
             reports                reported names
             flags                  latest refused fleets and other oddities

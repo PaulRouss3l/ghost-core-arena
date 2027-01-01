@@ -42,8 +42,18 @@ Error codes the game must act on: `update_required` (426), `unknown_player` (401
 
 ## Admin
 
-On the server: `docker exec ghost-core-arena-arena-1 /app/bin/arena-server help` lists the commands (find, reports,
-flags, rename, delete, drop-ruleset, ...). They work while the server runs.
+On the server: `docker exec ghost-core-arena-arena-1 /app/bin/arena-server help` lists the commands (balance, find,
+reports, flags, rename, delete, drop-ruleset, ...). They work while the server runs.
+
+### Balance
+
+`balance` shows, for the newest version of the numbers or the one given, how often each hull, faction and highest Star
+Level of a fleet wins. **Edge** is the one to read: it compares with the average fleet of the same side (player or Ghost
+Fleet) and Cycle, because raw wins mostly tell when a hull shows up. Only trust the lines with a `*`, and remember
+that many lines give a few false ones. All mod sets count together, and a few busy players can weigh a lot.
+
+Only accepted fleets and fights that were played count. The totals hold nothing about players, so they outlive the
+fleets. Changing the numbers starts new totals.
 
 ## Deploy
 

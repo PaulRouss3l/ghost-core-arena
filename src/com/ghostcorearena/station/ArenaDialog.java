@@ -143,7 +143,8 @@ public final class ArenaDialog implements InteractionDialogPlugin {
                 + "have the same mods. Nothing else from your campaign or your computer is sent, and your internet "
                 + "address is not kept.");
         text.addPara("Fleets are deleted after 90 days, and players after 6 months without a visit. You can delete "
-                + "everything here at any time; backups keep a copy for up to 14 days.");
+                + "everything here at any time; backups keep a copy for up to 14 days. Totals that name nobody, like how "
+                + "often each ship wins, are kept to balance the game.");
         text.addPara("If you refuse, nothing is sent, and your Runs are against Bot Fleets only, with the same rewards.");
         options.addOption("Play online", Opt.JOIN);
         options.addOption("Play against bots only", Opt.STAY_OFFLINE);

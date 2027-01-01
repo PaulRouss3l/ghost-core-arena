@@ -32,6 +32,9 @@ backups aside. A player who has just met your fleet may still have it in their o
 What identifies you is in `saves/common/gca_account.json.data`. Don't share that file: whoever has it can play as you. If you
 lose it, your data can no longer be deleted from the game, and goes away after the 6 months.
 
+To balance the game, the server also keeps totals, like how often each ship wins. They hold nothing about who played, so
+they are not deleted.
+
 For questions, open an issue on [GitHub](https://github.com/PaulRouss3l/ghost-core-arena/issues).
 
 ## Removing the mod

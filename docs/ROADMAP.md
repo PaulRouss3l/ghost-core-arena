@@ -64,6 +64,6 @@ Done early, before S3, except the parts marked ⬜.
 ## S8 — v0.1 release
 
 - ✅ Privacy note, in the README.
-- 🟡 Leads for the balance: `./test.sh --hulls`.
+- 🟡 Leads for the balance: `./test.sh --hulls`, and the server's `balance` command from real fights.
 - ⬜ Balance pass from playtests; full smoke test with popular mods.
 - ⬜ Manual check of the forum rules; Nexus staff approval before publishing there.
