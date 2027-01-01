@@ -44,7 +44,7 @@ by `./test.sh`.
 - 🟡 `server/`: players, rulesets, Runs, matchmaking, checks, Rating, Ladder, limits, retention.
   Covered by `server/gradle.sh test`.
 - 🟡 Daily backup and admin command.
-- 🟡 Deployment to the VPS (`server/deploy.sh`): running there, public once `arena.paulroussel.fr` has its DNS record.
+- ✅ Deployment to the VPS (`server/deploy.sh`): public at `https://arena.paulroussel.fr`.
 
 ## S6 — Online play
 
@@ -63,6 +63,5 @@ Done early, before S3, except the parts marked ⬜.
 
 ## S8 — v0.1 release
 
-- ⬜ Deploy the server again before the first online release: S6 added `bot` to the fight results.
 - ⬜ Balance pass from playtests; privacy note; full smoke test with popular mods.
 - ⬜ Manual check of the forum rules; Nexus staff approval before publishing there.
