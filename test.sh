@@ -2,6 +2,7 @@
 # Tests of the shared rules (src/com/ghostcorearena/rules). Needs JDK 17, not the game.
 #   ./test.sh         unit tests
 #   ./test.sh --sim   also plays many bot Runs and prints what the Shop's numbers give
+#   ./test.sh --hulls also looks for hulls that are too good for their price
 #   ./test.sh --online  only the network code, against a real local server; needs the game and a built jar
 # The first run downloads JUnit into .cache/ (build.sh wipes build/) and checks its hash.
 set -euo pipefail
@@ -50,3 +51,4 @@ mkdir -p "$OUT"
 javac --release 17 -encoding UTF-8 -Xlint:all,-processing,-classfile -cp "$JUNIT" -d "$OUT" $(find src/com/ghostcorearena/rules test/com -name '*.java')
 java -jar "$JUNIT" execute --class-path "$OUT:test/data" --scan-class-path --disable-banner --details=summary --fail-if-no-tests
 if [[ "${1:-}" == "--sim" ]]; then java -cp "$OUT:test/data" com.ghostcorearena.rules.RunSimulation; fi
+if [[ "${1:-}" == "--hulls" ]]; then java -cp "$OUT:test/data" com.ghostcorearena.rules.HullSimulation; fi

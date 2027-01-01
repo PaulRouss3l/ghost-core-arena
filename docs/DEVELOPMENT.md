@@ -34,7 +34,8 @@ adapted for **Linux** and Starsector **0.98a** (bundled Zulu JDK 17).
 | `build.sh` | Compile `src/` → `jars/GhostCoreArena.jar`, then validate (`--strict` for releases) |
 | `src/com/ghostcorearena/rules/` | The Run's rules, shared with the server: no game API there |
 | `docs/SMOKE_TEST.md` | Manual checks in the game for the current milestone |
-| `test/`, `test.sh` | Unit tests of the rules (`./test.sh`) and a simulation of bot Runs (`--sim`). `--online` runs the network code against a real local server |
+| `test/`, `test.sh` | Unit tests of the rules (`./test.sh`) and a simulation of bot Runs (`--sim`), and leads on hulls too good for their price (`--hulls`). `--online` runs the network code against a real local server |
+| `scripts/save_residue.py` | Lists what the mod left in a save, to test its removal |
 | `server/` | The online server, in Kotlin: see its [README](../server/README.md). Tests: `server/gradle.sh test` |
 | `tools/` | Build/validate/log-scan/package scripts vendored from the starsector-modding skill (`tools/UPSTREAM.md`) |
 | `ghost_core_arena.version` | Version Checker file (hosted raw from GitHub `main`) |

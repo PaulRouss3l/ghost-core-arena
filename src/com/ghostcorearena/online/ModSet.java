@@ -40,7 +40,7 @@ final class ModSet {
     /** The hulls that could be sold: the others would only make the message bigger. */
     static List<HullFacts> hulls() {
         List<HullFacts> l = GameHulls.facts();
-        l.removeIf(h -> !h.ship || h.variants.isEmpty());
+        l.removeIf(h -> !h.ship || h.variants.isEmpty() || !h.id.equals(h.baseId));
         return l;
     }
 

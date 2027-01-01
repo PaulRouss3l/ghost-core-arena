@@ -98,7 +98,8 @@ public final class ArenaApi {
         return new JSONObject().put("id", h.id).put("baseId", h.baseId).put("fleetPoints", h.fleetPoints)
                 .put("deployPoints", h.deployPoints).put("rarity", (double) h.rarityColumn).put("ship", h.ship)
                 .put("automated", h.automated).put("tags", new JSONArray(h.tags)).put("hints", new JSONArray(h.hints))
-                .put("variants", new JSONArray(h.variants));
+                // Only the first one is ever used.
+                .put("variants", new JSONArray(h.variants.subList(0, Math.min(1, h.variants.size()))));
     }
 
     /** @param pool hull ids of the Run Pool */

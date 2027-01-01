@@ -7,7 +7,7 @@ smoke-test list for the human tester. Design: `DESIGN.md`. Terms: `GLOSSARY.md`.
 
 Status legend: ⬜ planned · 🟡 code-complete, needs in-game test · ✅ verified in game.
 
-**Current target: the in-game tests of S3, S4 and S6** (`SMOKE_TEST.md`), then S7's last item and S8. S1 is covered
+**Current target: the in-game tests of S3, S4 and S6** (`SMOKE_TEST.md`), then S7's removal and S8. S1 is covered
 by `./test.sh`.
 
 ## S0 — Scaffold
@@ -59,9 +59,11 @@ Done early, before S3, except the parts marked ⬜.
 - 🟡 Common menu in the Descent Relay, station move on load, Arena closed during a Slay the Sector Run.
 - 🟡 Slay the Sector side (slay_the_sector#32), in its 0.5.5.
 - 🟡 Slay the Sector closed during an Arena fight: always true, the fight never leaves the Arena's dialog.
-- ⬜ `gca_prepareRemoval`.
+- 🟡 `gca_prepareRemoval`: the save is stripped of the mod, and Ghost Cores become Beta Cores.
 
 ## S8 — v0.1 release
 
-- ⬜ Balance pass from playtests; privacy note; full smoke test with popular mods.
+- ✅ Privacy note, in the README.
+- 🟡 Leads for the balance: `./test.sh --hulls`.
+- ⬜ Balance pass from playtests; full smoke test with popular mods.
 - ⬜ Manual check of the forum rules; Nexus staff approval before publishing there.

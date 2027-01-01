@@ -81,3 +81,13 @@ Use a local server (`DEVELOPMENT.md`, "Online play on a local server"). Two acco
    Leave, and "Slay the Sector" still resumes the Run.
 5. Disable Slay the Sector's mod, start a new game: our own station is there.
 6. Disable Ghost Core Arena instead: the Relay opens Slay the Sector directly, as before.
+
+## S7 — removal
+
+On a copy of a save that has a Ghost Core in cargo, one in a storage and one on an automated ship.
+
+1. Set `gca_prepareRemoval` to `true` and load with a Run in progress: a message says why it is not removed, and the Arena
+   still works. Abandon the Run, save, load again.
+2. The message says the Arena was removed. The station and the intel entry are gone, and the three cores are Beta Cores.
+3. Save, then `python3 scripts/save_residue.py`: nothing is left.
+4. Disable the mod: the save loads. Set the setting back to `false` and enable the mod: the Arena is back.

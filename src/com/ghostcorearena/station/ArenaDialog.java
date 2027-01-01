@@ -158,7 +158,17 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         addLast("Back", Opt.BACK);
     }
 
+    /** The server's answer may come after "Do not wait": the consent question is settled then. */
+    private boolean joinedMeanwhile() {
+        if (!online.isOn()) return false;
+        text.addPara("You are already in the Arena, as %s. Your online profile lets you delete your data.",
+                Misc.getHighlightColor(), online.playerName());
+        showMain();
+        return true;
+    }
+
     private void join(String name) {
+        if (joinedMeanwhile()) return;
         ask("Do not wait", this::showConsent);
         online.join(name, now(() -> {
             text.addPara("Welcome to the Arena, %s.", Misc.getHighlightColor(), online.playerName());
@@ -476,10 +486,12 @@ public final class ArenaDialog implements InteractionDialogPlugin {
         ArenaRun run = RunManager.get();
         switch ((Opt) data) {
             case JOIN:
+                if (joinedMeanwhile()) break;
                 NameDialog.show(dialog, Global.getSector().getPlayerPerson().getNameString(), this::join,
                         this::showConsent);
                 break;
             case STAY_OFFLINE:
+                if (joinedMeanwhile()) break;
                 online.chooseOffline();
                 text.addPara("Nothing will be sent. You can change your mind here at any time.");
                 showMain();
