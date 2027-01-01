@@ -21,6 +21,7 @@ p.add_argument("--faction", default="hegemony")
 p.add_argument("--camera", default="front", choices=["front", "back"])
 p.add_argument("--video", required=True)
 p.add_argument("--output", required=True)
+p.add_argument("--wav")
 a = p.parse_args()
 assert not os.path.exists(a.output), f"exists, not overwritten: {a.output}"
 SR = 48000
@@ -145,7 +146,7 @@ def loudness(path):
     return float(re.search(r"I:\s+(-?[\d.]+)", r)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", r)[1])
 
 
-wav = f"output/step7/{a.faction}/mix_{a.camera}.wav"
+wav = a.wav or f"output/step7/{a.faction}/mix_{a.camera}.wav"
 top, gain, w = db(cfg["peak_db"]), db(-6) / np.abs(mix).max(), int(.004 * SR)
 for _ in range(5):
     x = mix * gain

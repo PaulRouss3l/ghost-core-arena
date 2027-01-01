@@ -47,15 +47,15 @@ $BLENDER --background output/step2/2b_bridge/aurora_bridge.blend --python-exit-c
 for i in 0 1 2; do $BLENDER --background output/step3/3a_shot/aurora_bridge_shot.blend --python-exit-code 1 \
   --python $W/step3b_render.py -- --outdir output/step3/3b_frames --part $i/3 & done; wait      # preview: --scale 50 and another OUTDIR
 ../Eradicator-workflow/scripts/step6b_encode.sh output/step3/3b_frames output/step3/aurora_bridge_shot_1080p.mp4 0
-$PY $W/step3c_sound_mix.py --game ~/Downloads/starsector --video output/step3/aurora_bridge_shot_1080p.mp4 --output output/step3/3c_sound/aurora_bridge_shot_1080p_sound.mp4
+$PY $W/step3c_sound_mix.py --game ../Sound-workflow/output/step1 --video output/step3/aurora_bridge_shot_1080p.mp4 --output output/step3/3c_sound/aurora_bridge_shot_1080p_sound.mp4
 ```
 
 - 132 frames, 24 fps: the camera moves behind the captain, who sits up (`LEAN`, 40) and points (`POINT`, 62) at the hologram; the hologram stops,
   the reticle closes and the weapon screens switch to LOCK (`LOCK`, 76); red alert (`ALERT`, 80).
 - `EYE`: place of the camera at the end. The reticle is turned to it.
 - Frames are never overwritten: empty `3b_frames` or use another folder after a change. 3 processes at most on 8 GB of GPU memory.
-- Sound: levels and frames in `scripts/sound.json`. **License**: the sounds belong to Fractal Softworks. They are read from the game folder;
-  `3c_sound/` is not versioned (public repository).
+- Sound: levels and frames in `scripts/sound.json`. The sounds are ours, made by `../Sound-workflow` (step 1 first).
+  `3c_sound/` is not versioned: it can be rebuilt.
 
 ## Status
 

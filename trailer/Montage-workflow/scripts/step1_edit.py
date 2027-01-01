@@ -16,6 +16,7 @@ from scipy.ndimage import maximum_filter1d, uniform_filter1d
 p = argparse.ArgumentParser()
 p.add_argument("--outdir", required=True)
 p.add_argument("--height", type=int, default=1080)
+p.add_argument("--sounds", help="folder with the videos with sound to use in place of those of edit.json, same file names")
 a = p.parse_args()
 cfg, SR, FPS = json.load(open("scripts/edit.json")), 48000, 24
 S, H = SR // FPS, cfg["handle"]
@@ -28,6 +29,9 @@ run = lambda *c, **k: subprocess.run(["ffmpeg", "-v", "error", *c], check=True, 
 
 # picture
 shots, inputs, graph, at = cfg["shots"], [], "", 0
+if a.sounds:
+    for s in shots:
+        s["sound"] = os.path.join(a.sounds, os.path.basename(s["sound"]))
 for i, s in enumerate(shots):
     n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", s["video"]],
                            capture_output=True, text=True, check=True).stdout)
