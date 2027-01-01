@@ -10,7 +10,7 @@
 
 **[Download the latest release](https://github.com/PaulRouss3l/ghost-core-arena/releases)** (zip, extract into `mods/`). No dependencies, playable offline.
 
-**[Watch the trailer](https://www.youtube.com/watch?v=SpTf-fLIraM)**
+**[Watch the trailer](https://www.youtube.com/watch?v=SpTf-fLIraM)** | **[Forum thread](https://fractalsoftworks.com/forum/index.php?topic=37060)**
 
 An autobattler with other players' fleets, inside your Starsector campaign. Dock at the Arena, pick a faction and start with a
 single ship. Each Cycle, visit the Shop, then take your fleet into battle against a **Ghost Fleet**: the fleet another player had at
@@ -126,7 +126,7 @@ If you keep the mod for other saves, set `gca_prepareRemoval` back to `false` fi
 This is a beta: balance is a first pass and bugs are possible. At first there are few players, so you will often meet Bot Fleets,
 built under the same rules as yours.
 
-Found a problem? Use the [Report a problem page](https://github.com/PaulRouss3l/ghost-core-arena/issues/new/choose). Please attach
+Found a problem? Use the [Report a problem page](https://github.com/PaulRouss3l/ghost-core-arena/issues/new/choose) or the [forum thread](https://fractalsoftworks.com/forum/index.php?topic=37060). Please attach
 your `starsector.log`; the mod's lines start with `[GhostCoreArena]`.
 
 Changes of each version: [CHANGELOG.md](CHANGELOG.md).

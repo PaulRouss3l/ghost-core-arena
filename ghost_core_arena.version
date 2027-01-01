@@ -1,7 +1,7 @@
 {
     "masterVersionFile": "https://raw.githubusercontent.com/PaulRouss3l/ghost-core-arena/main/ghost_core_arena.version",
     "modName": "Ghost Core Arena",
-    "modThreadId": "",
+    "modThreadId": "37060",
     "directDownloadURL": "https://github.com/PaulRouss3l/ghost-core-arena/releases/download/v0.2.0/ghost-core-arena-0.2.0.zip",
     "modVersion": {
         "major": 0,
