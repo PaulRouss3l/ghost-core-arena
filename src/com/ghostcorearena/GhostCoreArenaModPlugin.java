@@ -58,7 +58,10 @@ public class GhostCoreArenaModPlugin extends BaseModPlugin {
     @Override
     public void onGameLoad(boolean newGame) {
         GCALog.info("Hello world: game loaded (newGame=" + newGame + ")");
-        if (ModRemoval.isAsked() && ModRemoval.run()) return;
+        if (ModRemoval.isAsked()) {
+            ModRemoval.run();
+            return;
+        }
         SectorAPI sector = Global.getSector();
         sector.unregisterPlugin(GCAConstants.CAMPAIGN_PLUGIN);
         sector.registerPlugin(new ArenaCampaignPlugin());

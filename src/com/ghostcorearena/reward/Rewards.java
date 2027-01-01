@@ -22,11 +22,17 @@ public final class Rewards {
 
     /** Call once, when the Run is over. */
     public static void payRun(ArenaRun run, TextPanelAPI text) {
+        int credits = payRun(run);
+        if (credits > 0) AddRemoveCommodity.addCreditsGainText(credits, text);
+    }
+
+    /** The same without a dialog to tell it in. Returns what was paid. */
+    public static int payRun(ArenaRun run) {
         int credits = Payout.credits(run.wins);
-        if (credits == 0) return;
+        if (credits == 0) return 0;
         cargo().getCredits().add(credits);
-        AddRemoveCommodity.addCreditsGainText(credits, text);
         GCALog.info("Paid " + credits + " credits for " + run.wins + " wins");
+        return credits;
     }
 
     /** Call once per Run, at the win that completes it. */

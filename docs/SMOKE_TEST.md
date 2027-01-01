@@ -90,8 +90,8 @@ Use a local server (`DEVELOPMENT.md`, "Online play on a local server"). Two acco
 
 On a copy of a save that has a Ghost Core in cargo, one in a storage and one on an automated ship.
 
-1. Set `gca_prepareRemoval` to `true` and load with a Run in progress: a message says why it is not removed, and the Arena
-   still works. Abandon the Run, save, load again.
-2. The message says the Arena was removed. The station and the intel entry are gone, and the three cores are Beta Cores.
+1. Set `gca_prepareRemoval` to `true` and load with a Run in progress that has 3 wins: the message says the Arena was removed, the
+   Run closed and 15,000 credits paid. Your fleet, skills and cargo are your own.
+2. The station and the intel entry are gone, and the three cores are Beta Cores.
 3. Save, then `python3 scripts/save_residue.py`: nothing is left.
 4. Disable the mod: the save loads. Set the setting back to `false` and enable the mod: the Arena is back.

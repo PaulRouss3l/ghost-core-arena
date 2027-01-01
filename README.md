@@ -42,7 +42,8 @@ For questions, open an issue on [GitHub](https://github.com/PaulRouss3l/ghost-co
 
 A save that has used the mod needs a cleanup before it loads without it:
 
-1. Finish or abandon your Run, and keep a backup of the save.
+1. Keep a backup of the save. A Run in progress will be closed, as if you abandoned it: your own fleet is safe, and you are paid for
+   your wins.
 2. To delete your online data too, do it now (see above).
 3. In `mods/ghost-core-arena/data/config/settings.json`, set `"gca_prepareRemoval": true`, and restart the game.
 4. Load the save. A message confirms that the Arena was removed. Your Ghost Cores become Beta Cores.

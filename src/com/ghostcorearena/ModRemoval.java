@@ -27,6 +27,9 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.util.Misc;
 import com.ghostcorearena.combat.PlayerSwap;
+import com.ghostcorearena.combat.SwapGuard;
+import com.ghostcorearena.reward.Rewards;
+import com.ghostcorearena.run.ArenaRun;
 import com.ghostcorearena.run.RunManager;
 import com.ghostcorearena.util.GCAConstants;
 import com.ghostcorearena.util.GCALog;
@@ -34,6 +37,7 @@ import com.ghostcorearena.util.GCALog;
 /**
  * Strips what the mod keeps in a save, so the save loads once the mod is disabled: our intel, our station, our
  * memory keys. Ghost Cores become Beta Cores wherever they are, so the player keeps something for them.
+ * A Run in progress is abandoned, and pays its credits; the player's own fleet comes back if a fight had it set aside.
  * Runs on game load, instead of our usual setup, when {@code gca_prepareRemoval} is true.
  */
 final class ModRemoval {
@@ -49,27 +53,14 @@ final class ModRemoval {
         return Global.getSettings().getBoolean("gca_prepareRemoval");
     }
 
-    /** Why removal can't run now, or null when it can. */
-    private static String blocker() {
-        if (PlayerSwap.isActive()) return "a fight was going on. Save, then load again";
-        if (RunManager.get() != null) return "a Run is in progress. Finish or abandon it first";
-        return null;
-    }
-
-    /** True when the save is clean: nothing of ours may be added to it again. */
-    static boolean run() {
-        String blocker = blocker();
-        if (blocker != null) {
-            GCALog.warn("gca_prepareRemoval is set, but " + blocker);
-            Global.getSector().addTransientScript(new Notice("Ghost Core Arena can't be removed yet: " + blocker + ".",
-                    false, false));
-            return false;
-        }
-        new ModRemoval().strip();
-        return true;
+    /** Cleans the save. Nothing of ours may be added to it again. */
+    static void run() {
+        if (PlayerSwap.isActive()) Global.getSector().addTransientScript(new AfterFight());
+        else new ModRemoval().strip();
     }
 
     private void strip() {
+        String runText = closeRun();
         int intel = 0;
         for (IntelInfoPlugin i : new ArrayList<>(sector.getIntelManager().getIntel())) {
             if (!i.getClass().getName().startsWith("com.ghostcorearena.")) continue;
@@ -110,8 +101,17 @@ final class ModRemoval {
         GCALog.info("Prepared for removal: " + intel + " intel entries, " + stations + " stations, " + keys
                 + " memory keys, " + cores + " Ghost Cores made Beta Cores");
         String coresText = cores == 0 ? "" : " Your Ghost Cores became Beta Cores.";
-        sector.addTransientScript(new Notice("Ghost Core Arena removed from this save." + coresText
-                + " Save, quit, then disable the mod in the launcher.", true, clearCourse));
+        sector.addTransientScript(new Notice("Ghost Core Arena removed from this save." + runText + coresText
+                + " Save, quit, then disable the mod in the launcher.", clearCourse));
+    }
+
+    /** Same as abandoning the Run at the Arena. The server closes its side by itself after a while. */
+    private static String closeRun() {
+        ArenaRun run = RunManager.get();
+        if (run == null) return "";
+        RunManager.end();
+        int credits = Rewards.payRun(run);
+        return " Your Run was closed" + (credits == 0 ? "." : ", and paid " + Misc.getDGSCredits(credits) + ".");
     }
 
     private void replaceIn(CargoAPI cargo) {
@@ -145,16 +145,36 @@ final class ModRemoval {
         return n;
     }
 
+    /** The save was made while the Run fleet was in the player's place: the real one first, once the game is ready. */
+    private static final class AfterFight implements EveryFrameScript {
+        private boolean done;
+
+        @Override
+        public boolean isDone() {
+            return done;
+        }
+
+        @Override
+        public boolean runWhilePaused() {
+            return true;
+        }
+
+        @Override
+        public void advance(float amount) {
+            if (done || !SwapGuard.giveBack()) return;
+            done = true;
+            new ModRemoval().strip();
+        }
+    }
+
     /** Tells the player the outcome. The campaign UI is not ready while a save loads. */
     private static final class Notice implements EveryFrameScript {
         private final String text;
-        private final boolean ok;
         private final boolean clearCourse;
         private boolean done;
 
-        Notice(String text, boolean ok, boolean clearCourse) {
+        Notice(String text, boolean clearCourse) {
             this.text = text;
-            this.ok = ok;
             this.clearCourse = clearCourse;
         }
 
@@ -173,8 +193,7 @@ final class ModRemoval {
             if (done || Global.getSector().getCampaignUI() == null) return;
             done = true;
             if (clearCourse) Global.getSector().getCampaignUI().clearLaidInCourse();
-            Global.getSector().getCampaignUI().addMessage(text,
-                    ok ? Misc.getHighlightColor() : Misc.getNegativeHighlightColor());
+            Global.getSector().getCampaignUI().addMessage(text, Misc.getHighlightColor());
         }
     }
 }

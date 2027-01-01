@@ -131,7 +131,8 @@ A ★2 sells for 3× that, a ★3 for 9×. The last active ship cannot be sold.
 - Otherwise: own station `gca_arena`. Checked on every load. Older Slay the Sector versions: two stations.
 - No Arena fight during a Slay the Sector Run, and the reverse: an Arena fight starts and ends inside the
   Arena's dialog, so Slay the Sector's cannot open and needs no check. A paused Arena Run blocks nothing.
-- `gca_prepareRemoval` strips the mod from a save, between two Runs only. Ghost Cores become Beta Cores.
+- `gca_prepareRemoval` strips the mod from a save. Ghost Cores become Beta Cores. A Run in progress is closed
+  as if abandoned, with its credits, and the real fleet comes back first if a fight had it set aside.
 - Slay the Sector side: [slay_the_sector#32](https://github.com/PaulRouss3l/slay_the_sector/issues/32).
 
 ## Screen ([#11](https://github.com/PaulRouss3l/ghost-core-arena/issues/11))
